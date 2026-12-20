@@ -1,74 +1,67 @@
-// src/components/MobileMenu.tsx
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 
-interface NavLink {
-  href: string;
-  label: string;
-}
+const LINKS = [
+  { href: '#about',      label: 'About'      },
+  { href: '#experience', label: 'Experience' },
+  { href: '#skills',     label: 'Skills'     },
+  { href: '#projects',   label: 'Projects'   },
+  { href: '#pricing',    label: 'Pricing'    },
+  { href: '#contact',    label: 'Contact'    },
+  { href: '/resume',     label: 'Resume'     },
+];
 
-const MobileMenu = () => {
-  const [isOpen, setIsOpen] = useState(false);
-  const [isMounted, setIsMounted] = useState(false);
+export default function MobileMenu() {
+  const [open, setOpen] = useState(false);
 
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
-
-  const navLinks: NavLink[] = [
-    { href: '#about', label: 'About' },
-    { href: '#projects', label: 'Projects' },
-    { href: '#blog', label: 'Blogs' },
-    { href: '#reviews', label: 'Reviews' },
-    { href: '#contact', label: 'Contact' },
-    { href: '/resume', label: 'Resume' }
-  ];
-
-  const handleLinkClick = (href: string) => {
-    setIsOpen(false);
-
-    // If it's a regular link (not hash), navigate normally
-    if (!href.startsWith('#')) {
-      window.location.href = href;
-      return;
-    }
-
-    // Handle hash navigation
-    const targetElement = document.getElementById(href.substring(1));
-    if (targetElement) {
-      const yOffset = -80;
-      const y = targetElement.getBoundingClientRect().top + window.pageYOffset + yOffset;
-      window.scrollTo({
-        top: y,
-        behavior: 'smooth'
-      });
-    }
+  const go = (href: string) => {
+    setOpen(false);
+    if (!href.startsWith('#')) { window.location.href = href; return; }
+    const el = document.getElementById(href.slice(1));
+    if (!el) return;
+    const lenis = (window as any).__lenis;
+    lenis ? lenis.scrollTo(el, { offset: -80, duration: 1.3 })
+          : window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 80, behavior: 'smooth' });
   };
 
   return (
     <div className="md:hidden">
-      <button 
-        onClick={() => setIsOpen(!isOpen)}
-        className="text-gray-300 hover:text-green-400 transition-colors"
+      <button
+        onClick={() => setOpen(o => !o)}
         aria-label="Toggle menu"
+        className="w-9 h-9 flex items-center justify-center rounded-xl transition-all"
+        style={{
+          background: open ? 'var(--bg-hover)' : 'transparent',
+          border: '1px solid var(--border)',
+          color: 'var(--text-muted)',
+          cursor: 'pointer',
+        }}
       >
-        <i className={`fas ${isOpen ? 'fa-times' : 'fa-bars'} text-2xl`}></i>
+        <i className={`fas ${open ? 'fa-times' : 'fa-bars'} text-base`} />
       </button>
-      
-      {isOpen && (
-        <div className="absolute top-full left-0 right-0 bg-gray-950 border-b border-gray-800 p-6 flex flex-col gap-4 shadow-lg">
-          {navLinks.map((link) => (
-            <button
-              key={link.href}
-              onClick={() => handleLinkClick(link.href)}
-              className="text-gray-300 hover:text-green-400 transition-colors font-medium text-left"
-            >
-              {link.label}
-            </button>
-          ))}
+
+      {open && (
+        <div className="absolute top-full left-0 right-0"
+          style={{
+            background: 'var(--bg-card)',
+            borderBottom: '1px solid var(--border)',
+            boxShadow: 'var(--shadow-md)',
+          }}>
+          <div className="max-w-6xl mx-auto px-4 py-3 flex flex-col gap-1">
+            {LINKS.map(l => (
+              <button
+                key={l.href}
+                onClick={() => go(l.href)}
+                className="text-left px-3 py-2.5 rounded-lg text-sm font-medium transition-colors"
+                style={{ color: 'var(--text-muted)', background: 'transparent', border: 'none', cursor: 'pointer', width: '100%' }}
+                onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = 'var(--bg-hover)'; (e.currentTarget as HTMLButtonElement).style.color = 'var(--text)'; }}
+                onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = 'transparent'; (e.currentTarget as HTMLButtonElement).style.color = 'var(--text-muted)'; }}
+              >
+                {l.label}
+              </button>
+            ))}
+          </div>
         </div>
       )}
     </div>
   );
-};
-
-export default MobileMenu;
+}

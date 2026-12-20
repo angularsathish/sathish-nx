@@ -1,612 +1,315 @@
-// src/components/ResumePDF2Page.tsx
+// src/components/ResumePDF2Page.tsx  — 2-page professional with dynamic sidebar theme
 import { Document, Page, Text, View, StyleSheet } from '@react-pdf/renderer';
+import { getExpYears } from '../utils/experience';
 
-// Calculate years of experience based on start date
-function calculateExperience(startDate: string): number {
-  const start = new Date(startDate);
-  const now = new Date();
+export type SidebarTheme = 'green' | 'navy' | 'slate';
 
-  let years = now.getFullYear() - start.getFullYear();
+const THEMES = {
+  green: { bg: '#065f46', track: '#047857', fill: '#34d399', title: '#6ee7b7', text: '#d1fae5', label: '#6ee7b7', value: '#a7f3d0' },
+  navy:  { bg: '#0f2d52', track: '#1e3a5f', fill: '#60a5fa', title: '#93c5fd', text: '#bfdbfe', label: '#93c5fd', value: '#bfdbfe' },
+  slate: { bg: '#1e293b', track: '#334155', fill: '#10b981', title: '#34d399', text: '#e2e8f0', label: '#10b981', value: '#cbd5e1' },
+};
 
-  // Adjust if current date is before anniversary
-  const hasNotCompletedYear =
-    now.getMonth() < start.getMonth() ||
-    (now.getMonth() === start.getMonth() && now.getDate() < start.getDate());
+function makeStyles(t: typeof THEMES.green) {
+  return StyleSheet.create({
+    page:    { flexDirection: 'row', backgroundColor: '#ffffff', fontFamily: 'Helvetica' },
+    sidebar: { width: '35%', backgroundColor: t.bg, padding: 20, paddingTop: 30, color: '#ffffff' },
+    content: { width: '65%', padding: 24, paddingTop: 30, backgroundColor: '#ffffff' },
 
-  if (hasNotCompletedYear) {
-    years--;
-  }
+    /* ── Sidebar ── */
+    sidebarSection: { marginTop: 20 },
+    sidebarTitle: {
+      fontSize: 11, fontWeight: 'bold', marginBottom: 10,
+      color: t.title, paddingBottom: 5, borderBottom: `2 solid ${t.fill}`,
+    },
+    contactLabel: { fontSize: 9.5, fontWeight: 'bold', marginBottom: 2, marginTop: 8, color: t.label },
+    contactText:  { fontSize: 9.5, lineHeight: 1.5, color: t.value },
+    socialItem:   { fontSize: 9, marginBottom: 7, lineHeight: 1.4, color: t.value },
+    skillItem:    { marginBottom: 9 },
+    skillHeader:  { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4 },
+    skillName:    { fontSize: 9, fontWeight: 'bold', color: t.text },
+    skillPct:     { fontSize: 8.5, color: t.title },
+    skillBar:     { height: 5, backgroundColor: t.track, borderRadius: 3 },
+    skillFill:    { height: 5, backgroundColor: t.fill,  borderRadius: 3 },
+    softSkillRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 7, fontSize: 9, color: t.text },
+    langItem:     { marginBottom: 10 },
 
-  return years;
+    /* ── Content header ── */
+    initials:  { fontSize: 13, fontWeight: 'bold', marginBottom: 8, letterSpacing: 3, color: t.fill },
+    name:      { fontSize: 28, fontWeight: 'bold', color: '#0f172a', marginBottom: 4 },
+    jobTitle:  { fontSize: 13, color: '#10b981', marginBottom: 3, fontWeight: 'bold' },
+    divider:   { height: 3, backgroundColor: '#10b981', marginTop: 8, marginBottom: 14, width: 70 },
+
+    /* ── Content sections ── */
+    section:     { marginBottom: 14 },
+    secTitle:    { fontSize: 13, fontWeight: 'bold', color: '#0f172a', marginBottom: 9, paddingBottom: 4, borderBottom: '2 solid #10b981' },
+    profileText: { fontSize: 11, color: '#475569', lineHeight: 1.65, textAlign: 'justify' },
+    itemTitle:   { fontSize: 12, fontWeight: 'bold', color: '#0f172a', marginBottom: 3 },
+    itemSub:     { fontSize: 10.5, color: '#10b981', marginBottom: 2, fontWeight: 'bold' },
+    itemDate:    { fontSize: 9, color: '#64748b', marginBottom: 6 },
+    itemPct:     { fontSize: 9, color: '#10b981', position: 'absolute', right: 0, fontWeight: 'bold' },
+    bullet:      { fontSize: 9.5, color: '#475569', marginBottom: 4, lineHeight: 1.4 },
+    areaItem:    { fontSize: 10, color: '#475569', marginBottom: 5, marginLeft: 10 },
+    infoRow:     { flexDirection: 'row', marginBottom: 7, fontSize: 10 },
+    infoLabel:   { width: '45%', color: '#475569', fontWeight: 'bold' },
+    infoValue:   { width: '55%', color: '#0f172a' },
+    declaration: { fontSize: 10, color: '#475569', lineHeight: 1.6, marginTop: 8 },
+    sigSection:  { marginTop: 16 },
+    sigText:     { fontSize: 9.5, color: '#64748b', marginBottom: 4 },
+    sigLine:     { borderTop: '1 solid #cbd5e1', width: 140, marginTop: 20 },
+    badge:       { position: 'absolute', bottom: 18, right: 22, fontSize: 11, color: t.fill, letterSpacing: 2, fontWeight: 'bold' },
+
+    /* ── Project cards (page 2) ── */
+    projectGrid:  { flexDirection: 'row', flexWrap: 'wrap' },
+    projectCard:  { width: '48%', backgroundColor: '#f8fafc', borderRadius: 4, padding: '8 10', marginRight: '4%', marginBottom: 10, border: '1 solid #e2e8f0' },
+    projectCardR: { width: '48%', backgroundColor: '#f8fafc', borderRadius: 4, padding: '8 10', marginBottom: 10, border: '1 solid #e2e8f0' },
+    projectTitle: { fontSize: 11, fontWeight: 'bold', color: '#0f172a', marginBottom: 3 },
+    projectTech:  { fontSize: 8.5, color: '#10b981', fontWeight: 'bold', marginBottom: 5 },
+    projectBullet:{ fontSize: 9.5, color: '#475569', marginBottom: 3 },
+  });
 }
 
-// 2-PAGE MODERN PROFESSIONAL RESUME TEMPLATE
-const styles = StyleSheet.create({
-  page: {
-    flexDirection: 'row',
-    backgroundColor: '#ffffff',
-    fontFamily: 'Helvetica',
-  },
-  // Left Sidebar - Modern Dark Theme
-  sidebar: {
-    width: '38%',
-    backgroundColor: '#1e293b',
-    padding: 24,
-    paddingTop: 40,
-    color: '#ffffff',
-  },
-  // Right Content Area
-  content: {
-    width: '62%',
-    padding: 32,
-    paddingTop: 40,
-    backgroundColor: '#ffffff',
-  },
-  // Header - Modern Style
-  headerInitials: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    marginBottom: 12,
-    letterSpacing: 3,
-    color: '#10b981',
-  },
-  name: {
-    fontSize: 34,
-    fontWeight: 'bold',
-    color: '#0f172a',
-    marginBottom: 6,
-    letterSpacing: 0.5,
-  },
-  jobTitle: {
-    fontSize: 16,
-    color: '#10b981',
-    marginBottom: 3,
-    fontWeight: 'bold',
-  },
-  headerDivider: {
-    height: 3,
-    backgroundColor: '#10b981',
-    marginTop: 10,
-    marginBottom: 20,
-    width: 80,
-  },
-  // Sidebar Sections
-  sidebarSection: {
-    marginTop: 24,
-    marginBottom: 0,
-  },
-  sidebarTitle: {
-    fontSize: 12,
-    fontWeight: 'bold',
-    marginBottom: 12,
-    letterSpacing: 1.2,
-    textTransform: 'uppercase',
-    color: '#10b981',
-    paddingBottom: 6,
-    borderBottom: '2 solid #10b981',
-  },
-  contactLabel: {
-    fontSize: 9,
-    fontWeight: 'bold',
-    marginBottom: 4,
-    marginTop: 8,
-    color: '#10b981',
-    letterSpacing: 0.5,
-  },
-  contactText: {
-    fontSize: 9,
-    lineHeight: 1.5,
-    color: '#e2e8f0',
-  },
-  socialItem: {
-    fontSize: 8.5,
-    marginBottom: 8,
-    lineHeight: 1.4,
-    color: '#cbd5e1',
-  },
-  // Content Sections
-  contentSection: {
-    marginBottom: 20,
-  },
-  contentTitle: {
-    fontSize: 14,
-    fontWeight: 'bold',
-    color: '#0f172a',
-    marginBottom: 12,
-    letterSpacing: 0.8,
-    textTransform: 'uppercase',
-    paddingBottom: 4,
-    borderBottom: '2 solid #10b981',
-  },
-  profileText: {
-    fontSize: 10,
-    color: '#475569',
-    lineHeight: 1.7,
-    textAlign: 'justify',
-  },
-  // Experience & Education
-  itemTitle: {
-    fontSize: 11.5,
-    fontWeight: 'bold',
-    color: '#0f172a',
-    marginBottom: 4,
-  },
-  itemSubtitle: {
-    fontSize: 10,
-    color: '#10b981',
-    marginBottom: 3,
-    fontWeight: 'bold',
-  },
-  itemDate: {
-    fontSize: 9,
-    color: '#64748b',
-    marginBottom: 10,
-  },
-  itemPercentage: {
-    fontSize: 9,
-    color: '#10b981',
-    position: 'absolute',
-    right: 0,
-    fontWeight: 'bold',
-  },
-  bulletPoint: {
-    fontSize: 9.5,
-    color: '#475569',
-    marginLeft: 0,
-    marginBottom: 6,
-    lineHeight: 1.6,
-  },
-  // Skills
-  skillItem: {
-    marginBottom: 11,
-  },
-  skillHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 4,
-  },
-  skillName: {
-    fontSize: 9,
-    fontWeight: 'bold',
-    color: '#e2e8f0',
-    letterSpacing: 0.3,
-  },
-  skillBar: {
-    height: 6,
-    backgroundColor: '#334155',
-    borderRadius: 3,
-  },
-  skillBarFill: {
-    height: 6,
-    backgroundColor: '#10b981',
-    borderRadius: 3,
-  },
-  skillPercentage: {
-    fontSize: 8.5,
-    color: '#94a3b8',
-  },
-  // Personal Skills
-  personalSkillItem: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 8,
-    fontSize: 9,
-    color: '#e2e8f0',
-  },
-  // Personal Info
-  infoRow: {
-    flexDirection: 'row',
-    marginBottom: 8,
-    fontSize: 9.5,
-  },
-  infoLabel: {
-    width: '45%',
-    color: '#475569',
-    fontWeight: 'bold',
-  },
-  infoValue: {
-    width: '55%',
-    color: '#0f172a',
-  },
-  // Area of Interest
-  areaItem: {
-    fontSize: 9.5,
-    color: '#475569',
-    marginBottom: 6,
-    marginLeft: 12,
-  },
-  // Declaration
-  declaration: {
-    fontSize: 9.5,
-    color: '#475569',
-    lineHeight: 1.6,
-    marginTop: 10,
-  },
-  signatureSection: {
-    marginTop: 20,
-  },
-  signatureText: {
-    fontSize: 9,
-    color: '#64748b',
-    marginBottom: 4,
-  },
-  signatureLine: {
-    borderTop: '1 solid #cbd5e1',
-    width: 150,
-    marginTop: 20,
-  },
-  // Footer Badge
-  footerBadge: {
-    position: 'absolute',
-    bottom: 20,
-    right: 28,
-    fontSize: 11,
-    color: '#10b981',
-    letterSpacing: 2,
-    fontWeight: 'bold',
-  },
-  // Language
-  languageItem: {
-    marginBottom: 10,
-  },
-});
+const SKILLS = [
+  ['ANGULAR', 90], ['REACT / NEXT.JS', 88], ['NODE.JS', 90],
+  ['NESTJS', 82],  ['TYPESCRIPT', 90],      ['GRAPHQL', 80],
+  ['FIREBASE', 88],['MYSQL', 78],           ['MONGODB', 82],
+] as const;
 
-const ResumePDF2Page = () => {
-  // Calculate years of experience dynamically
-  const yearsOfExperience = calculateExperience("2018-04-01");
+const SOFT_SKILLS = [
+  ['Team Collaboration', '90/100'], ['Problem Solving', '92/100'],
+  ['Leadership', '85/100'],         ['Communication', '88/100'],
+  ['Creative Thinking', '90/100'],  ['Time Management', '87/100'],
+] as const;
+
+const PROJECTS_P2 = [
+  {
+    title: 'ShelfPerks POS',
+    tech: 'Angular · Node.js · GraphQL · Firebase',
+    bullets: ['Offline-first PWA with real-time inventory deduction', 'Multi-terminal, conflict-free transactions', 'Barcode scanning & receipt printing'],
+  },
+  {
+    title: 'ShelfPerks Storefront',
+    tech: 'Next.js · React · Node.js · MongoDB',
+    bullets: ['SSR for instant loads & SEO product pages', 'Gift cards, coupons & loyalty rewards', 'Real-time stock availability & search'],
+  },
+  {
+    title: 'Merchant Admin Panel',
+    tech: 'Angular · NestJS · GraphQL · MySQL',
+    bullets: ['PO & quotation workflows with approval chain', 'Bulk catalogue import/export (Excel, CSV)', 'Role-based access with store-level permissions'],
+  },
+  {
+    title: 'Analytics Dashboard',
+    tech: 'React · Node.js · Firebase · TypeScript',
+    bullets: ['Drill-down charts by store, category & date', 'Automated daily/weekly email reports with KPIs', 'Real-time sales tracking & low-stock alerts'],
+  },
+];
+
+const ResumePDF2Page = ({ sidebarTheme = 'green' }: { sidebarTheme?: SidebarTheme }) => {
+  const t  = THEMES[sidebarTheme];
+  const st = makeStyles(t);
+  const exp = getExpYears();
 
   return (
     <Document>
-      {/* PAGE 1 */}
-      <Page size="A4" style={styles.page}>
-        {/* Left Sidebar */}
-        <View style={styles.sidebar}>
-          {/* Contacts Section */}
-          <View style={[styles.sidebarSection, { marginTop: 0 }]}>
-            <Text style={styles.sidebarTitle}>CONTACT</Text>
 
-            <Text style={styles.contactLabel}>ADDRESS</Text>
-            <Text style={styles.contactText}>9, Jayam Nagar,{'\n'}Bahour,{'\n'}Puducherry, India</Text>
+      {/* ═══════════════ PAGE 1 ═══════════════ */}
+      <Page size="A4" style={st.page}>
 
-            <Text style={styles.contactLabel}>PHONE</Text>
-            <Text style={styles.contactText}>+91 7010405953</Text>
-
-            <Text style={styles.contactLabel}>EMAIL</Text>
-            <Text style={styles.contactText}>sathish.stack@gmail.com</Text>
+        {/* ── Sidebar P1 ── */}
+        <View style={st.sidebar}>
+          <View style={[st.sidebarSection, { marginTop: 0 }]}>
+            <Text style={st.sidebarTitle}>CONTACT</Text>
+            <Text style={st.contactLabel}>ADDRESS</Text>
+            <Text style={st.contactText}>Bahour, Puducherry, India</Text>
+            <Text style={st.contactLabel}>PHONE</Text>
+            <Text style={st.contactText}>+91 7010405953</Text>
+            <Text style={st.contactLabel}>EMAIL</Text>
+            <Text style={st.contactText}>sathish.stack@gmail.com</Text>
           </View>
 
-          {/* Social Links Section */}
-          <View style={styles.sidebarSection}>
-            <Text style={styles.sidebarTitle}>ONLINE</Text>
-
-            <Text style={styles.contactLabel}>LINKEDIN</Text>
-            <Text style={styles.socialItem}>linkedin.com/in/{'\n'}sathish-kumar-184aa962</Text>
-
-            <Text style={styles.contactLabel}>GITHUB</Text>
-            <Text style={styles.socialItem}>github.com/{'\n'}angularsathish</Text>
-
-            <Text style={styles.contactLabel}>PORTFOLIO</Text>
-            <Text style={styles.socialItem}>sathish-nx-three.vercel.app</Text>
+          <View style={st.sidebarSection}>
+            <Text style={st.sidebarTitle}>ONLINE</Text>
+            <Text style={st.contactLabel}>LINKEDIN</Text>
+            <Text style={st.socialItem}>linkedin.com/in/{'\n'}sathish-kumar-184aa962</Text>
+            <Text style={st.contactLabel}>GITHUB</Text>
+            <Text style={st.socialItem}>github.com/angularsathish</Text>
+            <Text style={st.contactLabel}>PORTFOLIO</Text>
+            <Text style={st.socialItem}>sathish-nx-three.vercel.app</Text>
           </View>
 
-          {/* Skills Section */}
-          <View style={styles.sidebarSection}>
-            <Text style={styles.sidebarTitle}>TECHNICAL SKILLS</Text>
-
-            <View style={styles.skillItem}>
-              <View style={styles.skillHeader}>
-                <Text style={styles.skillName}>ANGULAR</Text>
-                <Text style={styles.skillPercentage}>90%</Text>
+          <View style={st.sidebarSection}>
+            <Text style={st.sidebarTitle}>TECHNICAL SKILLS</Text>
+            {SKILLS.map(([name, level]) => (
+              <View key={name} style={st.skillItem}>
+                <View style={st.skillHeader}>
+                  <Text style={st.skillName}>{name}</Text>
+                  <Text style={st.skillPct}>{level}%</Text>
+                </View>
+                <View style={st.skillBar}>
+                  <View style={[st.skillFill, { width: `${level}%` }]} />
+                </View>
               </View>
-              <View style={styles.skillBar}>
-                <View style={[styles.skillBarFill, { width: '90%' }]} />
-              </View>
-            </View>
-
-            <View style={styles.skillItem}>
-              <View style={styles.skillHeader}>
-                <Text style={styles.skillName}>REACT / NEXT.JS</Text>
-                <Text style={styles.skillPercentage}>88%</Text>
-              </View>
-              <View style={styles.skillBar}>
-                <View style={[styles.skillBarFill, { width: '88%' }]} />
-              </View>
-            </View>
-
-            <View style={styles.skillItem}>
-              <View style={styles.skillHeader}>
-                <Text style={styles.skillName}>NODE.JS</Text>
-                <Text style={styles.skillPercentage}>85%</Text>
-              </View>
-              <View style={styles.skillBar}>
-                <View style={[styles.skillBarFill, { width: '85%' }]} />
-              </View>
-            </View>
-
-            <View style={styles.skillItem}>
-              <View style={styles.skillHeader}>
-                <Text style={styles.skillName}>NESTJS</Text>
-                <Text style={styles.skillPercentage}>82%</Text>
-              </View>
-              <View style={styles.skillBar}>
-                <View style={[styles.skillBarFill, { width: '82%' }]} />
-              </View>
-            </View>
-
-            <View style={styles.skillItem}>
-              <View style={styles.skillHeader}>
-                <Text style={styles.skillName}>TYPESCRIPT</Text>
-                <Text style={styles.skillPercentage}>90%</Text>
-              </View>
-              <View style={styles.skillBar}>
-                <View style={[styles.skillBarFill, { width: '90%' }]} />
-              </View>
-            </View>
-
-            <View style={styles.skillItem}>
-              <View style={styles.skillHeader}>
-                <Text style={styles.skillName}>GRAPHQL</Text>
-                <Text style={styles.skillPercentage}>80%</Text>
-              </View>
-              <View style={styles.skillBar}>
-                <View style={[styles.skillBarFill, { width: '80%' }]} />
-              </View>
-            </View>
-
-            <View style={styles.skillItem}>
-              <View style={styles.skillHeader}>
-                <Text style={styles.skillName}>FIREBASE</Text>
-                <Text style={styles.skillPercentage}>90%</Text>
-              </View>
-              <View style={styles.skillBar}>
-                <View style={[styles.skillBarFill, { width: '90%' }]} />
-              </View>
-            </View>
-
-            <View style={styles.skillItem}>
-              <View style={styles.skillHeader}>
-                <Text style={styles.skillName}>MYSQL</Text>
-                <Text style={styles.skillPercentage}>78%</Text>
-              </View>
-              <View style={styles.skillBar}>
-                <View style={[styles.skillBarFill, { width: '78%' }]} />
-              </View>
-            </View>
-
-            <View style={styles.skillItem}>
-              <View style={styles.skillHeader}>
-                <Text style={styles.skillName}>MONGODB</Text>
-                <Text style={styles.skillPercentage}>82%</Text>
-              </View>
-              <View style={styles.skillBar}>
-                <View style={[styles.skillBarFill, { width: '82%' }]} />
-              </View>
-            </View>
+            ))}
           </View>
         </View>
 
-        {/* Right Content */}
-        <View style={styles.content}>
-          {/* Header */}
-          <Text style={styles.headerInitials}>S/K</Text>
-          <Text style={styles.name}>SATHISH KUMAR</Text>
-          <Text style={styles.jobTitle}>Full-Stack Developer</Text>
-          <View style={styles.headerDivider} />
+        {/* ── Content P1 ── */}
+        <View style={st.content}>
+          <Text style={st.initials}>S/K</Text>
+          <Text style={st.name}>SATHISH KUMAR</Text>
+          <Text style={st.jobTitle}>Senior Full-Stack Developer  ·  {exp}+ Years</Text>
+          <View style={st.divider} />
 
-          {/* Profile Section */}
-          <View style={styles.contentSection}>
-            <Text style={styles.contentTitle}>Professional Summary</Text>
-            <Text style={styles.profileText}>
-              Experienced Full-Stack Developer with {yearsOfExperience}+ years of expertise in building scalable, high-performance
-              e-commerce applications. Specialized in Angular, React, Next.js, Node.js, NestJS, GraphQL, and REST APIs.
-              Proven track record in developing comprehensive merchant and client-facing applications with focus on payment
-              processing, inventory management, and customer loyalty programs. Strong problem-solving skills with ability to
-              deliver complex business solutions using modern technologies.
+          <View style={st.section}>
+            <Text style={st.secTitle}>PROFESSIONAL SUMMARY</Text>
+            <Text style={st.profileText}>
+              Full-Stack Developer with {exp}+ years building ShelfPerks — a production retail operating
+              system used by merchants across India. Expert in Angular, React, Next.js, Node.js, NestJS,
+              and GraphQL. Strong track record of owning features end-to-end, delivering on time, and
+              communicating proactively. Currently engaged with 2497 Inc. as a dedicated hourly resource
+              on the ShelfPerks platform.
             </Text>
           </View>
 
-          {/* Education Section */}
-          <View style={styles.contentSection}>
-            <Text style={styles.contentTitle}>Education</Text>
-
-            <View style={{ marginBottom: 14, position: 'relative' }}>
-              <Text style={styles.itemTitle}>Dr. C.V. Raman University</Text>
-              <Text style={styles.itemSubtitle}>Bachelor's in Computer Science</Text>
-              <Text style={styles.itemDate}>2010 – 2013</Text>
-              <Text style={styles.itemPercentage}>63.9%</Text>
+          <View style={st.section}>
+            <Text style={st.secTitle}>EDUCATION</Text>
+            <View style={{ marginBottom: 10, position: 'relative' }}>
+              <Text style={st.itemTitle}>Dr. C.V. Raman University</Text>
+              <Text style={st.itemSub}>Bachelor of Computer Science</Text>
+              <Text style={st.itemDate}>2010 – 2013</Text>
+              <Text style={st.itemPct}>63.9%</Text>
             </View>
-
-            <View style={{ marginBottom: 14, position: 'relative' }}>
-              <Text style={styles.itemTitle}>Higher Secondary Education</Text>
-              <Text style={styles.itemSubtitle}>St. Joseph's Higher Secondary School</Text>
-              <Text style={styles.itemDate}>2008 – 2010</Text>
-              <Text style={styles.itemPercentage}>68.4%</Text>
-            </View>
-
             <View style={{ position: 'relative' }}>
-              <Text style={styles.itemTitle}>High School</Text>
-              <Text style={styles.itemSubtitle}>St. Joseph's Higher Secondary School</Text>
-              <Text style={styles.itemDate}>Until 2008</Text>
-              <Text style={styles.itemPercentage}>76.8%</Text>
+              <Text style={st.itemTitle}>St. Joseph's Higher Secondary School</Text>
+              <Text style={st.itemSub}>Higher Secondary (12th)</Text>
+              <Text style={st.itemDate}>2008 – 2010</Text>
+              <Text style={st.itemPct}>68.4%</Text>
             </View>
           </View>
 
-          {/* Work Experience */}
-          <View style={styles.contentSection}>
-            <Text style={styles.contentTitle}>Work Experience</Text>
+          <View style={[st.section, { marginBottom: 0 }]}>
+            <Text style={st.secTitle}>WORK EXPERIENCE</Text>
+
+            <View style={{ marginBottom: 14 }}>
+              <Text style={st.itemTitle}>Full Stack Developer — ShelfPerks / 2497 Inc.</Text>
+              <Text style={st.itemSub}>ShelfPerks India Private Limited · Chennai</Text>
+              <Text style={st.itemDate}>May 2026 – Present · Direct, Hourly engagement</Text>
+              <Text style={st.bullet}>• Build & maintain core POS, inventory and e-commerce modules</Text>
+              <Text style={st.bullet}>• Build merchant admin UIs and storefronts (Angular, React)</Text>
+              <Text style={st.bullet}>• Design GraphQL & REST APIs with Firebase, MySQL & MongoDB</Text>
+              <Text style={st.bullet}>• Implement payment flows, POs, quotations and return workflows</Text>
+            </View>
 
             <View>
-              <Text style={styles.itemTitle}>Full-Stack Developer</Text>
-              <Text style={styles.itemSubtitle}>Actech Software Pvt Ltd, Puducherry</Text>
-              <Text style={styles.itemDate}>April 2018 – Present ({yearsOfExperience}+ years)</Text>
-
-              <Text style={styles.bulletPoint}>• Architected and developed comprehensive e-commerce platform serving both merchant admin and client-facing applications using Angular, React, and Next.js frameworks</Text>
-              <Text style={styles.bulletPoint}>• Designed and implemented scalable REST APIs and GraphQL services with Node.js and NestJS, managing Firebase, MySQL, and MongoDB databases for optimal performance</Text>
-              {/* <Text style={styles.bulletPoint}>• Led integration of multiple payment gateways, Purchase Order systems, Quotation management, Sales tracking, Return & Exchange workflows</Text> */}
-              
+              <Text style={st.itemTitle}>Full Stack Developer — Actech Software Pvt Ltd</Text>
+              <Text style={st.itemSub}>Puducherry, India · Full-time</Text>
+              <Text style={st.itemDate}>Apr 2018 – Apr 2026 · 8 years</Text>
+              <Text style={st.bullet}>• Architected the full ShelfPerks retail platform from scratch</Text>
+              <Text style={st.bullet}>• Built REST & GraphQL APIs on Firebase, MySQL and MongoDB</Text>
+              <Text style={st.bullet}>• Integrated payment gateways, gift cards & loyalty programs</Text>
+              <Text style={st.bullet}>• Built analytics dashboards for sales, inventory and insights</Text>
             </View>
           </View>
         </View>
       </Page>
 
-      {/* PAGE 2 */}
-      <Page size="A4" style={styles.page}>
-        {/* Left Sidebar */}
-        <View style={styles.sidebar}>
-          {/* Personal Skills */}
-          <View style={[styles.sidebarSection, { marginTop: 0 }]}>
-            <Text style={styles.sidebarTitle}>SOFT SKILLS</Text>
+      {/* ═══════════════ PAGE 2 ═══════════════ */}
+      <Page size="A4" style={st.page}>
 
-            <View style={{ marginTop: 10 }}>
-              <View style={styles.personalSkillItem}>
-                <Text>Team Collaboration</Text>
-                <Text>90/100</Text>
-              </View>
-              <View style={styles.personalSkillItem}>
-                <Text>Leadership</Text>
-                <Text>85/100</Text>
-              </View>
-              <View style={styles.personalSkillItem}>
-                <Text>Problem Solving</Text>
-                <Text>92/100</Text>
-              </View>
-              <View style={styles.personalSkillItem}>
-                <Text>Communication</Text>
-                <Text>88/100</Text>
-              </View>
-              <View style={styles.personalSkillItem}>
-                <Text>Creative Thinking</Text>
-                <Text>90/100</Text>
-              </View>
-              <View style={styles.personalSkillItem}>
-                <Text>Innovation</Text>
-                <Text>90/100</Text>
-              </View>
-              <View style={styles.personalSkillItem}>
-                <Text>Time Management</Text>
-                <Text>87/100</Text>
-              </View>
+        {/* ── Sidebar P2 ── */}
+        <View style={st.sidebar}>
+          <View style={[st.sidebarSection, { marginTop: 0 }]}>
+            <Text style={st.sidebarTitle}>SOFT SKILLS</Text>
+            <View style={{ marginTop: 8 }}>
+              {SOFT_SKILLS.map(([name, score]) => (
+                <View key={name} style={st.softSkillRow}>
+                  <Text>{name}</Text>
+                  <Text style={{ color: t.title }}>{score}</Text>
+                </View>
+              ))}
             </View>
           </View>
 
-          {/* Languages */}
-          <View style={styles.sidebarSection}>
-            <Text style={styles.sidebarTitle}>LANGUAGES</Text>
-
-            <View style={styles.languageItem}>
-              <View style={styles.skillHeader}>
-                <Text style={styles.skillName}>TAMIL</Text>
-                <Text style={styles.skillPercentage}>Native</Text>
+          <View style={st.sidebarSection}>
+            <Text style={st.sidebarTitle}>LANGUAGES</Text>
+            {[['TAMIL', 95, 'Native'], ['ENGLISH', 65, 'Intermediate']].map(([lang, lvl, note]) => (
+              <View key={lang as string} style={st.langItem}>
+                <View style={st.skillHeader}>
+                  <Text style={st.skillName}>{lang as string}</Text>
+                  <Text style={st.skillPct}>{note as string}</Text>
+                </View>
+                <View style={st.skillBar}>
+                  <View style={[st.skillFill, { width: `${lvl}%` }]} />
+                </View>
               </View>
-              <View style={styles.skillBar}>
-                <View style={[styles.skillBarFill, { width: '95%' }]} />
-              </View>
-            </View>
-
-            <View style={styles.languageItem}>
-              <View style={styles.skillHeader}>
-                <Text style={styles.skillName}>ENGLISH</Text>
-                <Text style={styles.skillPercentage}>Intermediate</Text>
-              </View>
-              <View style={styles.skillBar}>
-                <View style={[styles.skillBarFill, { width: '65%' }]} />
-              </View>
-            </View>
+            ))}
           </View>
 
-          {/* Certifications */}
-          {/* <View style={styles.sidebarSection}>
-            <Text style={styles.sidebarTitle}>TOOLS & OTHERS</Text>
-            <Text style={styles.socialItem}>Git & GitHub</Text>
-            <Text style={styles.socialItem}>Docker</Text>
-            <Text style={styles.socialItem}>Vercel & Netlify</Text>
-            <Text style={styles.socialItem}>Postman & Insomnia</Text>
-            <Text style={styles.socialItem}>VS Code</Text>
-            <Text style={styles.socialItem}>Agile/Scrum</Text>
-            <Text style={styles.socialItem}>CI/CD Pipelines</Text>
-          </View> */}
+          <View style={st.sidebarSection}>
+            <Text style={st.sidebarTitle}>PERSONAL</Text>
+            <Text style={st.contactLabel}>NATIONALITY</Text>
+            <Text style={st.contactText}>Indian</Text>
+            <Text style={st.contactLabel}>DATE OF BIRTH</Text>
+            <Text style={st.contactText}>26 April 1992</Text>
+            <Text style={st.contactLabel}>MARITAL STATUS</Text>
+            <Text style={st.contactText}>Married</Text>
+          </View>
         </View>
 
-        {/* Right Content */}
-        <View style={styles.content}>
-          {/* Experience Continued */}
-          {/* <View style={styles.contentSection}>
-            <Text style={styles.contentTitle}>Experience Continued</Text>
+        {/* ── Content P2 ── */}
+        <View style={st.content}>
 
-            <Text style={styles.bulletPoint}>• Provided technical leadership and mentorship to junior developers throughout coding phases and project progression</Text>
-            <Text style={styles.bulletPoint}>• Maintained and optimized existing systems for adaptation to evolving business requirements and technology changes</Text>
-            <Text style={styles.bulletPoint}>• Utilized user stories and Agile methodologies to develop technical requirements for delivering new features and modules in a timely, cost-effective manner</Text>
-            
-           
-          </View> */}
-
-          {/* Key Projects */}
-          <View style={styles.contentSection}>
-            <Text style={styles.contentTitle}>Key Projects</Text>
-
-            <View style={{ marginBottom: 12 }}>
-              <Text style={styles.itemTitle}>E-Commerce Platform - Merchant & Client Applications</Text>
-              <Text style={styles.itemSubtitle}>Angular, React, Next.js | Node.js, NestJS | GraphQL, REST | Firebase, MySQL, MongoDB</Text>
-
-              <Text style={styles.bulletPoint}>• Built comprehensive merchant admin platform managing inventory, orders, customer data, and business analytics</Text>
-              <Text style={styles.bulletPoint}>• Developed customer-facing shopping application with intuitive UX, product browsing, cart management, and checkout flow</Text>
-              <Text style={styles.bulletPoint}>• Integrated multiple payment gateways including Stripe, Razorpay for seamless transaction processing</Text>
-              <Text style={styles.bulletPoint}>• Implemented Purchase Order system, Quotation management, invoicing, and automated reporting</Text>
-              <Text style={styles.bulletPoint}>• Created Return & Exchange (RMA) workflow with automated refund processing</Text>
-              {/* <Text style={styles.bulletPoint}>• Developed digital gift card system with balance tracking and redemption functionality</Text> */}
-              {/* <Text style={styles.bulletPoint}>• Built points-based loyalty rewards program with tier management and real-time push notifications</Text> */}
+          <View style={st.section}>
+            <Text style={st.secTitle}>KEY PROJECTS</Text>
+            <View style={st.projectGrid}>
+              {PROJECTS_P2.map((p, i) => (
+                <View key={i} style={i % 2 === 0 ? st.projectCard : st.projectCardR}>
+                  <Text style={st.projectTitle}>{p.title}</Text>
+                  <Text style={st.projectTech}>{p.tech}</Text>
+                  {p.bullets.map((b, bi) => (
+                    <Text key={bi} style={st.projectBullet}>• {b}</Text>
+                  ))}
+                </View>
+              ))}
             </View>
           </View>
 
-          {/* Areas of Interest */}
-          <View style={styles.contentSection}>
-            <Text style={styles.contentTitle}>Areas of Interest</Text>
-            <Text style={styles.areaItem}>• Modern Frontend Development (Angular, React, Next.js, Vue.js)</Text>
-            <Text style={styles.areaItem}>• Backend Architecture & API Design (Node.js, NestJS, Express.js)</Text>
-            <Text style={styles.areaItem}>• Cloud Solutions & Serverless Computing (Firebase, AWS, Vercel)</Text>
-            <Text style={styles.areaItem}>• Database Design & Optimization (MySQL, MongoDB, PostgreSQL)</Text>
-            <Text style={styles.areaItem}>• GraphQL & REST API Development</Text>
-            <Text style={styles.areaItem}>• E-Commerce Solutions & Payment Integration</Text>
-            <Text style={styles.areaItem}>• Real-time Applications & WebSocket Communication</Text>
-            <Text style={styles.areaItem}>• Performance Optimization & Code Quality</Text>
+          <View style={st.section}>
+            <Text style={st.secTitle}>AREAS OF INTEREST</Text>
+            <Text style={st.areaItem}>• Modern Frontend Development — Angular, React, Next.js, Vue.js</Text>
+            <Text style={st.areaItem}>• Backend Architecture & API Design — Node.js, NestJS, Express.js</Text>
+            <Text style={st.areaItem}>• Cloud Solutions & Serverless — Firebase, AWS, Vercel</Text>
+            <Text style={st.areaItem}>• Database Design & Optimisation — MySQL, MongoDB, PostgreSQL</Text>
+            <Text style={st.areaItem}>• E-Commerce, Payments & Loyalty Program Integration</Text>
+            <Text style={st.areaItem}>• Real-time Applications & WebSocket Communication</Text>
+            <Text style={st.areaItem}>• Performance Optimisation & Code Quality</Text>
           </View>
 
-          {/* Personal Information */}
-          <View style={styles.contentSection}>
-            <Text style={styles.contentTitle}>Personal Information</Text>
-
-            <View style={{ marginTop: 8 }}>
-              <View style={styles.infoRow}>
-                <Text style={styles.infoLabel}>Nationality</Text>
-                <Text style={styles.infoValue}>Indian</Text>
-              </View>
-              <View style={styles.infoRow}>
-                <Text style={styles.infoLabel}>Date of Birth</Text>
-                <Text style={styles.infoValue}>26th April 1992</Text>
-              </View>
-              <View style={styles.infoRow}>
-                <Text style={styles.infoLabel}>Marital Status</Text>
-                <Text style={styles.infoValue}>Married</Text>
-              </View>
+          <View style={st.section}>
+            <Text style={st.secTitle}>PERSONAL INFORMATION</Text>
+            <View style={{ marginTop: 6 }}>
+              {[['Nationality', 'Indian'], ['Date of Birth', '26th April 1992'], ['Marital Status', 'Married']].map(([label, value]) => (
+                <View key={label} style={st.infoRow}>
+                  <Text style={st.infoLabel}>{label}</Text>
+                  <Text style={st.infoValue}>{value}</Text>
+                </View>
+              ))}
             </View>
           </View>
 
-          {/* Declaration */}
-          <View style={[styles.contentSection, { marginBottom: 0 }]}>
-            <Text style={styles.contentTitle}>Declaration</Text>
-            <Text style={styles.declaration}>
-              I hereby declare that all the above information given by me is true and accurate to the best of my knowledge and belief.
+          <View style={[st.section, { marginBottom: 0 }]}>
+            <Text style={st.secTitle}>DECLARATION</Text>
+            <Text style={st.declaration}>
+              I hereby declare that all the above information is true and accurate to the best of my knowledge and belief.
             </Text>
-
-            <View style={styles.signatureSection}>
-              <Text style={styles.signatureText}>Date: {new Date().toLocaleDateString('en-GB')}</Text>
-              <Text style={styles.signatureText}>Place: Puducherry</Text>
-              <View style={styles.signatureLine} />
+            <View style={st.sigSection}>
+              <Text style={st.sigText}>Date: {new Date().toLocaleDateString('en-GB')}</Text>
+              <Text style={st.sigText}>Place: Puducherry</Text>
+              <View style={st.sigLine} />
             </View>
           </View>
 
-          {/* Footer Badge */}
-          <Text style={styles.footerBadge}>S/K</Text>
+          <Text style={st.badge}>S/K</Text>
         </View>
       </Page>
     </Document>

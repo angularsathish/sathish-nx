@@ -2,41 +2,70 @@
 // src/components/ResumeHeader.astro
 ---
 
-<header id="resume-header" class="fixed top-0 left-0 right-0 z-[9999] bg-gray-950/95 backdrop-blur-sm border-b border-gray-800 transition-shadow duration-300">
-  <nav class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-12 py-4 sm:py-6 flex items-center justify-between">
-    <a href="/" class="flex items-center gap-3">
-      <i class="fas fa-code text-green-400 text-2xl led-glow"></i>
-      <span class="text-xl font-bold text-white font-mono">Sathish Kumar</span>
-    </a>
+<header id="resume-header"
+  style="position:fixed;top:0;left:0;right:0;z-index:9999;
+         background:var(--header-bg);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+         border-bottom:1px solid var(--border);transition:box-shadow .3s;">
 
-    <!-- Back to Home Button -->
-    <a
-      href="/"
-      class="flex items-center gap-2 px-4 sm:px-6 py-2 sm:py-3 bg-green-500 hover:bg-green-600 text-white font-medium rounded-lg transition-all"
-    >
-      <i class="fas fa-arrow-left"></i>
-      <span class="hidden sm:inline">Back to Home</span>
-      <span class="sm:hidden">Home</span>
-    </a>
-  </nav>
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-12">
+    <div class="flex items-center justify-between h-16">
+
+      <!-- Logo -->
+      <a href="/" class="flex items-center gap-2.5" style="text-decoration:none;">
+        <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:var(--accent);">
+          <i class="fas fa-code" style="color:#fff;font-size:.8rem;"></i>
+        </div>
+        <span class="font-display text-lg font-bold" style="color:var(--text);letter-spacing:-.01em;">
+          Sathish
+        </span>
+      </a>
+
+      <!-- Right: toggle + back -->
+      <div class="flex items-center gap-2.5">
+
+        <!-- Dark / light toggle -->
+        <button id="resume-theme-toggle" aria-label="Toggle dark/light mode"
+          class="w-9 h-9 flex items-center justify-center rounded-xl transition-all"
+          style="border:1px solid var(--border);background:var(--bg-hover);color:var(--text-muted);cursor:pointer;">
+          <i id="resume-theme-icon" class="fas fa-moon" style="font-size:.85rem;"></i>
+        </button>
+
+        <!-- Back to home -->
+        <a href="/"
+          class="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold"
+          style="background:var(--accent);color:#fff;text-decoration:none;transition:background .2s;"
+          onmouseover="this.style.background='var(--accent-hover)'"
+          onmouseout="this.style.background='var(--accent)'">
+          <i class="fas fa-arrow-left" style="font-size:.75rem;"></i>
+          <span class="hidden sm:inline">Back to Home</span>
+          <span class="sm:hidden">Home</span>
+        </a>
+      </div>
+    </div>
+  </div>
 </header>
 
 <script>
-  // Add shadow to header when scrolled
   document.addEventListener('DOMContentLoaded', () => {
-    const header = document.getElementById('resume-header');
+    const hdr    = document.getElementById('resume-header')!;
+    const toggle = document.getElementById('resume-theme-toggle')!;
+    const icon   = document.getElementById('resume-theme-icon')!;
+    const html   = document.documentElement;
 
-    const handleScroll = () => {
-      if (header) {
-        if (window.scrollY > 10) {
-          header.classList.add('shadow-lg', 'shadow-black/20');
-        } else {
-          header.classList.remove('shadow-lg', 'shadow-black/20');
-        }
-      }
-    };
+    function syncIcon() {
+      icon.className = html.classList.contains('dark') ? 'fas fa-sun' : 'fas fa-moon';
+      (icon as HTMLElement).style.fontSize = '.85rem';
+    }
+    syncIcon();
 
-    window.addEventListener('scroll', handleScroll);
-    handleScroll(); // Initial check
+    toggle.addEventListener('click', () => {
+      html.classList.toggle('dark');
+      localStorage.setItem('sk-theme', html.classList.contains('dark') ? 'dark' : 'light');
+      syncIcon();
+    });
+
+    window.addEventListener('scroll', () => {
+      hdr.style.boxShadow = window.scrollY > 10 ? 'var(--shadow-md)' : 'none';
+    }, { passive: true });
   });
 </script>

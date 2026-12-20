@@ -2,31 +2,60 @@
 // src/pages/index.astro
 import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
-import Hero from '../components/Hero.astro';
 import TechStack from '../components/TechStack.astro';
+import Footer from '../components/Footer.astro';
+import Hero from '../components/Hero.tsx';
 import About from '../components/About.tsx';
-import CTA from '../components/CTA.tsx';
+import Experience from '../components/Experience.tsx';
+import Skills from '../components/Skills.tsx';
 import Projects from '../components/Projects.tsx';
-import Blog from '../components/Blog.tsx';
+import Pricing from '../components/Pricing.tsx';
 import Testimonials from '../components/Testimonials.tsx';
 import Contact from '../components/Contact.tsx';
-import Footer from '../components/Footer.astro';
 import BackToTop from '../components/BackToTop.tsx';
-import  '@css';
+import SmoothScroll from '../components/SmoothScroll.tsx';
+import '@css';
 ---
 
-<Layout title="Sathish Portfolio">
+<Layout title="Sathish Kumar | Senior Full Stack Developer">
+
+  <!-- Smooth scroll (Lenis) -->
+  <SmoothScroll client:load />
+
   <Header />
+
   <main>
-    <Hero />
+
+    <!-- Hero -->
+    <Hero client:load />
+
+    <!-- Tech marquee -->
     <TechStack />
+
+    <!-- About -->
     <About client:load />
-    <CTA client:load />
+
+    <!-- Experience -->
+    <Experience client:load />
+
+    <!-- Skills -->
+    <Skills client:load />
+
+    <!-- Projects -->
     <Projects client:load />
-    <Blog client:load />
+
+    <!-- Pricing -->
+    <Pricing client:load />
+
+    <!-- Testimonials -->
     <Testimonials client:load />
+
+    <!-- Contact -->
     <Contact client:load />
+
   </main>
+
   <Footer />
   <BackToTop client:load />
+
 </Layout>

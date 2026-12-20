@@ -1,139 +1,115 @@
-// src/components/Testimonials.tsx
 import { useState, useEffect } from 'react';
 
-interface Testimonial {
-  id: number;
-  name: string;
-  avatar: string;
-  role: string;
-  quote: string;
-  rating: number;
-}
+const TESTIMONIALS = [
+  {
+    id: 1,
+    avatar: '/img/karthik.jpg',
+    initials: 'KV',
+    name: 'Karthik Velappan',
+    role: 'Co-founder & CPTO, 2497 Inc. · Director, ShelfPerks India Pvt. Ltd.',
+    quote:
+      "Sathish has been instrumental in building ShelfPerks from the ground up. His expertise across Angular, React, and Node.js — combined with his ability to own complex features end-to-end — has been critical to our platform's success over the years.",
+    rating: 5,
+    color: '#059669',
+  },
+  {
+    id: 2,
+    avatar: '/img/zargy.jpg',
+    initials: 'ZA',
+    name: 'Zargy Myint Aung',
+    role: 'Co-founder & COO, 2497 Inc. · Director, ShelfPerks India Pvt. Ltd.',
+    quote:
+      'Working directly with Sathish on the ShelfPerks platform has been a great experience. He consistently delivers on time, communicates clearly, and writes code that is maintainable and scalable. He has been a core part of our product journey.',
+    rating: 5,
+    color: '#0d9488',
+  },
+  {
+    id: 3,
+    avatar: '/img/joseph.jpg',
+    initials: 'JC',
+    name: 'Joseph Christopher',
+    role: 'Managing Director, ACTECH Software · COO, Decision Minds',
+    quote:
+      'Sathish joined Actech and immediately took full ownership of the ShelfPerks retail platform. Over 8 years he architected and delivered the entire system — from POS and inventory to e-commerce storefronts — with remarkable consistency and quality.',
+    rating: 5,
+    color: '#047857',
+  },
+];
 
 const Testimonials = () => {
-  const [visibleTestimonials, setVisibleTestimonials] = useState<number[]>([]);
-
-  const testimonials: Testimonial[] = [
-    {
-      id: 1,
-      name: 'Sarah Mitchell',
-      avatar: '/img/female1.jpg',
-      role: 'CEO, TechTrend',
-      quote: 'Johns expertise in React and Node.js transformed our apps performance. His attention to detail is unmatched!',
-      rating: 5
-    },
-    {
-      id: 2,
-      name: 'Michael Chen',
-      avatar: '/img/male1.jpg',
-      role: 'Product Manager, InnovateCo',
-      quote: 'Working with John was a breeze. He delivered clean, efficient code ahead of schedule.',
-      rating: 4
-    },
-    {
-      id: 3,
-      name: 'Emily Davis',
-      avatar: '/img/female2.jpg',
-      role: 'Founder, StartUpX',
-      quote: 'Johns creative solutions and dedication made our project a success. Highly recommend!',
-      rating: 5
-    },
-    {
-      id: 4,
-      name: 'David Johnson',
-      avatar: '/img/male2.jpg',
-      role: 'CTO, WebCore Solutions',
-      quote: 'John brought fresh ideas and robust architecture to our development team. Hes a true professional.',
-      rating: 5
-    },
-    {
-      id: 5,
-      name: 'Anna Lee',
-      avatar: '/img/female3.jpg',
-      role: 'Design Lead, Creativa',
-      quote: 'His collaboration with the design team was seamless. The final UI exceeded expectations!',
-      rating: 4
-    },
-    {
-      id: 6,
-      name: 'Vivian Gomez',
-      avatar: '/img/female4.jpg',
-      role: 'Marketing Director, BrandReach',
-      quote: 'From code quality to communication, John delivers top-tier results every time.',
-      rating: 5
-    }
-  ];
+  const [visible, setVisible] = useState<number[]>([]);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const testimonialId = parseInt(entry.target.getAttribute('data-testimonial-id') || '0');
-            setVisibleTestimonials(prev => [...prev, testimonialId]);
-          }
-        });
-      },
-      { threshold: 0.3 }
+      entries => entries.forEach(e => {
+        if (e.isIntersecting) {
+          const id = parseInt(e.target.getAttribute('data-tid') || '0');
+          setVisible(prev => prev.includes(id) ? prev : [...prev, id]);
+        }
+      }),
+      { threshold: 0.15 },
     );
-
-    const testimonialElements = document.querySelectorAll('[data-testimonial-id]');
-    testimonialElements.forEach((el) => observer.observe(el));
-
+    document.querySelectorAll('[data-tid]').forEach(el => observer.observe(el));
     return () => observer.disconnect();
   }, []);
 
-  const renderStars = (rating: number) => {
-    return Array.from({ length: 5 }, (_, i) => (
-      <i 
-        key={i}
-        className={`fas fa-star ${i < rating ? 'text-yellow-400' : 'text-gray-600'}`}
-      ></i>
-    ));
-  };
-
   return (
-    <section id="reviews" className="py-20 bg-gray-900/50 relative flex justify-center items-center">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-12 relative z-10">
-        {/* Section Header */}
-        <div className="text-center mb-16">
-          <h2 className="text-3xl lg:text-4xl font-bold font-mono inline-block relative text-white mb-1">
-            What <span className="text-green-400">Clients Say</span>
-            <div className="absolute -bottom-2 left-0 w-full h-1 bg-green-500 opacity-70"></div>
+    <section id="testimonials" className="py-16 sm:py-20 lg:py-24"
+      style={{ background: 'var(--bg)' }}>
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-12">
+
+        <div className="text-center mb-12 sm:mb-16" data-sr>
+          <span className="section-label">Reviews</span>
+          <h2 className="font-display text-3xl sm:text-4xl font-bold mb-3" style={{ color: 'var(--text)' }}>
+            What Leaders Say
           </h2>
-          <p className="text-gray-400 mt-4 max-w-2xl mx-auto">
-            Hear from those who've worked with me about the impact of my code and collaboration.
+          <p className="text-base max-w-2xl mx-auto" style={{ color: 'var(--text-muted)' }}>
+            Directly from the founders and directors I've built ShelfPerks with.
           </p>
         </div>
 
-        {/* Testimonials Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {testimonials.map((testimonial, index) => (
-            <div 
-              key={testimonial.id}
-              data-testimonial-id={testimonial.id}
-              className={`bg-gray-950 p-6 rounded-lg border border-gray-800 shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-1 duration-300 ${
-                visibleTestimonials.includes(testimonial.id) 
-                ? `opacity-100 translate-y-0 transition-delay-${index * 100}` 
-                : 'opacity-0 translate-y-8'
-              }`}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {TESTIMONIALS.map((t, i) => (
+            <div
+              key={t.id}
+              data-tid={t.id}
+              className="card p-6 flex flex-col"
+              style={{
+                opacity: visible.includes(t.id) ? 1 : 0,
+                transform: visible.includes(t.id) ? 'translateY(0)' : 'translateY(24px)',
+                transition: `opacity 0.5s ease ${i * 100}ms, transform 0.5s ease ${i * 100}ms, background 0.25s, border-color 0.25s`,
+                borderTop: `3px solid ${t.color}`,
+              }}
             >
-              <div className="flex items-center justify-between mb-4">
-                <div className="w-12 h-12 rounded-full flex justify-center items-center bg-gray-700 overflow-hidden">
-                  <img 
-                    src={testimonial.avatar} 
-                    alt={testimonial.name} 
-                    className="w-12 h-12 object-cover"
-                  />
+              {/* Quote mark */}
+              <div className="text-4xl font-black mb-4 leading-none select-none"
+                style={{ color: `${t.color}25`, fontFamily: 'Georgia, serif' }}>"</div>
+
+              <p className="text-sm leading-relaxed flex-1 mb-6 italic" style={{ color: 'var(--text-muted)' }}>
+                {t.quote}
+              </p>
+
+              {/* Stars */}
+              <div className="flex gap-1 mb-5">
+                {Array.from({ length: 5 }, (_, i) => (
+                  <i key={i} className="fas fa-star text-xs" style={{ color: '#f59e0b' }} />
+                ))}
+              </div>
+
+              {/* Author */}
+              <div className="flex items-center gap-3 pt-4" style={{ borderTop: '1px solid var(--border)' }}>
+                <div className="w-11 h-11 rounded-full overflow-hidden flex-shrink-0"
+                  style={{ border: `2px solid ${t.color}50` }}>
+                  <img src={t.avatar} alt={t.name} className="w-full h-full object-cover" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-bold font-mono text-white">{testimonial.name}</h3>
-                  <p className="text-gray-400 text-sm">{testimonial.role}</p>
+                  <div className="font-display font-bold text-sm leading-tight" style={{ color: 'var(--text)' }}>
+                    {t.name}
+                  </div>
+                  <div className="text-[11px] mt-0.5 leading-snug" style={{ color: 'var(--text-subtle)' }}>
+                    {t.role}
+                  </div>
                 </div>
-              </div>
-              <p className="text-gray-300 mb-4">{testimonial.quote}</p>
-              <div className="flex gap-2">
-                {renderStars(testimonial.rating)}
               </div>
             </div>
           ))}

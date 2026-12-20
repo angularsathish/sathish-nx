@@ -1,67 +1,75 @@
 // src/components/BackToTop.tsx
 import { useState, useEffect } from 'react';
 
+const R = 22;
+const CIRC = 2 * Math.PI * R; // ≈ 138.23
+
 const BackToTop = () => {
-  const [isVisible, setIsVisible] = useState(false);
-  const [isMounted, setIsMounted] = useState(false);
+  const [pct, setPct] = useState(0);
+  const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    setIsMounted(true);
+    const onScroll = () => {
+      const scrolled = window.scrollY;
+      const total = document.documentElement.scrollHeight - window.innerHeight;
+      setPct(total > 0 ? Math.round((scrolled / total) * 100) : 0);
+      setVisible(scrolled > 150);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  useEffect(() => {
-    if (!isMounted) return;
-
-    const toggleVisibility = () => {
-      if (window.pageYOffset > 300) {
-        setIsVisible(true);
-      } else {
-        setIsVisible(false);
-      }
-    };
-
-    // Check initial scroll position
-    toggleVisibility();
-
-    window.addEventListener('scroll', toggleVisibility);
-
-    return () => {
-      window.removeEventListener('scroll', toggleVisibility);
-    };
-  }, [isMounted]);
-
-  const scrollToTop = () => {
-    window.scrollTo({
-      top: 0,
-      behavior: 'smooth'
-    });
-  };
+  const offset = CIRC * (1 - pct / 100);
 
   return (
     <button
-      onClick={scrollToTop}
-      className={`fixed bottom-6 right-6 bg-gray-800 border border-green-600 font-bold w-10 h-10 flex items-center justify-center rounded-full transition-all duration-300 z-50 hover:bg-gray-700 hover:scale-110 ${
-        isVisible 
-          ? 'opacity-100 visible translate-y-0' 
-          : 'opacity-0 invisible translate-y-2'
-      }`}
-      title="Back to Top"
-      aria-label="Back to Top"
+      onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+      aria-label="Back to top"
+      style={{
+        position: 'fixed',
+        bottom: '1.5rem',
+        right: '1.5rem',
+        width: 56,
+        height: 56,
+        borderRadius: '50%',
+        background: 'var(--bg-card)',
+        border: 'none',
+        cursor: 'pointer',
+        zIndex: 50,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        boxShadow: 'var(--shadow-md)',
+        opacity: visible ? 1 : 0,
+        visibility: visible ? 'visible' : 'hidden',
+        transform: visible ? 'translateY(0)' : 'translateY(12px)',
+        transition: 'opacity .3s, transform .3s, visibility .3s',
+        padding: 0,
+      }}
     >
-      <svg 
-        className="w-6 h-6 mx-auto" 
-        fill="none" 
-        stroke="currentColor" 
-        viewBox="0 0 24 24" 
-        xmlns="http://www.w3.org/2000/svg"
+      {/* SVG ring */}
+      <svg
+        width="56" height="56"
+        style={{ position: 'absolute', top: 0, left: 0, transform: 'rotate(-90deg)' }}
       >
-        <path 
-          strokeLinecap="round" 
-          strokeLinejoin="round" 
-          strokeWidth="2" 
-          d="M5 10l7-7m0 0l7 7m-7-7v18"
-        ></path>
+        {/* track */}
+        <circle cx="28" cy="28" r={R} fill="none" stroke="var(--border)" strokeWidth="3" />
+        {/* progress arc */}
+        <circle
+          cx="28" cy="28" r={R}
+          fill="none"
+          stroke="var(--accent)"
+          strokeWidth="3"
+          strokeLinecap="round"
+          strokeDasharray={CIRC}
+          strokeDashoffset={offset}
+          style={{ transition: 'stroke-dashoffset .18s linear' }}
+        />
       </svg>
+
+      {/* Inner content */}
+      <i className="fas fa-chevron-up" style={{ color: 'var(--accent)', fontSize: '16px' }} />
     </button>
   );
 };

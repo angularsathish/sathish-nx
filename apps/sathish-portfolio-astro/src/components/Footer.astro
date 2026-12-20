@@ -2,77 +2,103 @@
 // src/components/Footer.astro
 ---
 
-<footer class="bg-gray-950 py-12 sm:py-16 relative">
-  <!-- pattern -->
-  <div class="absolute bg-hero opacity-[.03]"></div>
-  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-12 relative z-10">
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 sm:gap-10 lg:gap-12">
-      <div class="space-y-4 sm:space-y-6 md:col-span-2">
-        <h3 class="flex items-center gap-2 sm:gap-3">
-          <i class="fas fa-code text-green-400 text-2xl sm:text-3xl led-glow"></i>
-          <span class="text-xl sm:text-2xl font-bold text-white font-mono">Sathish Kumar</span>
-        </h3>
-        <p class="text-sm sm:text-base text-gray-300 leading-relaxed pr-0 sm:pr-6 lg:pr-16">
-          Building the future with clean code, creativity, and a passion for innovation.
+<footer style="background:var(--bg-alt); border-top:1px solid var(--border); padding-top:3.5rem; padding-bottom:2rem;">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-12">
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-10 sm:gap-12 mb-10">
+
+      <!-- Brand -->
+      <div class="space-y-5">
+        <a href="/" class="inline-flex items-center gap-2.5" style="text-decoration:none;">
+          <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:var(--accent);">
+            <i class="fas fa-code" style="color:#fff;font-size:.8rem;"></i>
+          </div>
+          <span class="font-display text-lg font-bold" style="color:var(--text);letter-spacing:-.01em;">
+            Sathish
+          </span>
+        </a>
+        <p class="text-sm leading-relaxed max-w-sm" style="color:var(--text-muted);">
+          Senior Full Stack Developer crafting scalable retail and e-commerce platforms
+          with clean code, strong architecture, and clear communication.
         </p>
-        <div class="flex gap-4 sm:gap-5">
-          <a href="https://github.com/angularsathish" target="_blank" rel="noopener noreferrer" class="text-gray-300 hover:text-green-400 text-lg sm:text-xl transition-colors transform hover:scale-110">
-            <i class="fab fa-github"></i>
-          </a>
-          <a href="https://www.linkedin.com/in/sathish-kumar-184aa962/" target="_blank" rel="noopener noreferrer" class="text-gray-300 hover:text-green-400 text-lg sm:text-xl transition-colors transform hover:scale-110">
-            <i class="fab fa-linkedin"></i>
-          </a>
-          <a href="#" class="text-gray-300 hover:text-green-400 text-lg sm:text-xl transition-colors transform hover:scale-110">
-            <i class="fab fa-twitter"></i>
-          </a>
-          <a href="#" class="text-gray-300 hover:text-green-400 text-lg sm:text-xl transition-colors transform hover:scale-110">
-            <i class="fab fa-dev"></i>
-          </a>
+        <div class="flex gap-3">
+          {[
+            { icon: 'fab fa-github',   href: 'https://github.com/angularsathish',                  color: 'var(--text-muted)' },
+            { icon: 'fab fa-linkedin', href: 'https://www.linkedin.com/in/sathish-kumar-184aa962/', color: '#0ea5e9'           },
+          ].map(({ icon, href, color }) => (
+            <a href={href} target="_blank" rel="noopener noreferrer"
+              class="w-9 h-9 rounded-xl flex items-center justify-center transition-all hover:scale-110"
+              style={`color:${color}; background:var(--bg-hover); border:1px solid var(--border);`}
+              onmouseover={`this.style.borderColor='${color}40'; this.style.boxShadow='0 2px 12px ${color}20';`}
+              onmouseout="this.style.borderColor='var(--border)'; this.style.boxShadow='none';"
+            >
+              <i class={`${icon} text-sm`}></i>
+            </a>
+          ))}
         </div>
       </div>
-      <div>
-        <h3 class="text-lg sm:text-xl font-bold font-mono text-white mb-4 sm:mb-6 flex items-center gap-2">
-          <i class="fas fa-link text-green-400 text-sm sm:text-base"></i> Quick Links
-        </h3>
-        <ul class="space-y-2 sm:space-y-3">
-          <li><a href="#about" data-smooth-scroll class="text-sm sm:text-base text-gray-300 hover:text-green-400 transition-colors flex items-center gap-2"><i class="fas fa-user text-xs sm:text-sm"></i> About</a></li>
-          <li><a href="#projects" data-smooth-scroll class="text-sm sm:text-base text-gray-300 hover:text-green-400 transition-colors flex items-center gap-2"><i class="fas fa-code text-xs sm:text-sm"></i> Projects</a></li>
-          <li><a href="#blog" data-smooth-scroll class="text-sm sm:text-base text-gray-300 hover:text-green-400 transition-colors flex items-center gap-2"><i class="fas fa-book text-xs sm:text-sm"></i> Blogs</a></li>
-          <li><a href="#reviews" data-smooth-scroll class="text-sm sm:text-base text-gray-300 hover:text-green-400 transition-colors flex items-center gap-2"><i class="fas fa-star text-xs sm:text-sm"></i> Reviews</a></li>
-          <li><a href="#contact" data-smooth-scroll class="text-sm sm:text-base text-gray-300 hover:text-green-400 transition-colors flex items-center gap-2"><i class="fas fa-envelope text-xs sm:text-sm"></i> Contact</a></li>
-        </ul>
-      </div>
 
+      <!-- Contact -->
+      <div>
+        <h4 class="section-label mb-5" style="margin-bottom:1.25rem;">Get In Touch</h4>
+        <div class="space-y-4">
+          <a href="mailto:sathish.stack@gmail.com"
+            class="flex items-center gap-3 text-sm transition-colors group"
+            style="color:var(--text-muted); text-decoration:none;"
+            onmouseover="this.style.color='var(--accent)';"
+            onmouseout="this.style.color='var(--text-muted)';">
+            <div class="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
+              style="background:var(--accent-bg); border:1px solid var(--accent-border);">
+              <i class="fas fa-envelope text-xs" style="color:var(--accent);"></i>
+            </div>
+            sathish.stack@gmail.com
+          </a>
+          <div class="flex items-center gap-3 text-sm" style="color:var(--text-muted);">
+            <div class="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
+              style="background:rgba(14,165,233,.1); border:1px solid rgba(14,165,233,.2);">
+              <i class="fas fa-map-marker-alt text-xs" style="color:#0ea5e9;"></i>
+            </div>
+            Puducherry, India
+          </div>
+          <div class="flex items-center gap-3 mt-4 px-4 py-3 rounded-xl"
+            style="background:var(--accent-bg); border:1px solid var(--accent-border);">
+            <div class="relative flex-shrink-0">
+              <div class="w-2.5 h-2.5 rounded-full" style="background:var(--accent);"></div>
+              <div class="absolute inset-0 w-2.5 h-2.5 rounded-full pulse-dot" style="background:var(--accent);"></div>
+            </div>
+            <div>
+              <div class="text-xs font-bold" style="color:var(--accent);">Open to opportunities</div>
+              <div class="text-[11px] mt-0.5" style="color:var(--text-muted);">₹625/hr · Full-time & freelance</div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
 
-    <div class="mt-8 sm:mt-10 lg:mt-12 pt-6 sm:pt-8 border-t border-gray-800 flex justify-center items-center">
-      <p class="text-gray-300 text-xs sm:text-sm text-center">&copy; <span id="current-year"></span> Sathish Kumar. All rights reserved.</p>
+    <!-- Bottom bar -->
+    <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3"
+      style="border-top:1px solid var(--border);">
+      <p class="text-xs" style="color:var(--text-subtle);">
+        &copy; <span id="current-year"></span> Sathish Kumar. All rights reserved.
+      </p>
     </div>
   </div>
 </footer>
 
 <script>
   document.addEventListener('DOMContentLoaded', () => {
-    const currentYear = document.getElementById('current-year');
-    if (currentYear) {
-      currentYear.textContent = new Date().getFullYear().toString();
-    }
+    const el = document.getElementById('current-year');
+    if (el) el.textContent = new Date().getFullYear().toString();
 
-    // Smooth scroll for footer quick links
-    const footerLinks = document.querySelectorAll('footer a[data-smooth-scroll]');
-    footerLinks.forEach(link => {
-      link.addEventListener('click', (e) => {
+    document.querySelectorAll('footer a[data-smooth-scroll]').forEach(link => {
+      link.addEventListener('click', e => {
         e.preventDefault();
-        const targetId = link.getAttribute('href')?.substring(1);
-        const targetElement = targetId ? document.getElementById(targetId) : null;
-
-        if (targetElement) {
-          const yOffset = -80;
-          const y = targetElement.getBoundingClientRect().top + window.pageYOffset + yOffset;
-          window.scrollTo({
-            top: y,
-            behavior: 'smooth'
-          });
+        const id = link.getAttribute('href')?.slice(1);
+        const target = id ? document.getElementById(id) : null;
+        if (target) {
+          const lenis = (window as any).__lenis;
+          if (lenis) lenis.scrollTo(target, { offset: -80, duration: 1.4 });
+          else window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - 80, behavior: 'smooth' });
         }
       });
     });

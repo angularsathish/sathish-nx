@@ -1,111 +1,150 @@
-import React from 'react';
+const CATEGORIES = [
+  {
+    icon: 'fas fa-layer-group',
+    label: 'Frontend',
+    color: '#0d9488',
+    skills: [
+      { name: 'React',        icon: 'fab fa-react'               },
+      { name: 'Angular',      icon: 'fab fa-angular'             },
+      { name: 'TypeScript',   icon: 'fas fa-code'                },
+      { name: 'JavaScript',   icon: 'fab fa-js'                  },
+      { name: 'Next.js',      icon: 'fas fa-bolt'                },
+      { name: 'Astro',        icon: 'fas fa-star'                },
+      { name: 'Tailwind CSS', icon: 'fas fa-paint-brush'         },
+      { name: 'GSAP',         icon: 'fas fa-wand-magic-sparkles' },
+    ],
+  },
+  {
+    icon: 'fas fa-server',
+    label: 'Backend',
+    color: '#10b981',
+    skills: [
+      { name: 'Node.js',      icon: 'fab fa-node-js'          },
+      { name: 'NestJS',       icon: 'fas fa-crow'             },
+      { name: 'Express',      icon: 'fas fa-route'            },
+      { name: 'GraphQL',      icon: 'fas fa-diagram-project'  },
+      { name: 'REST API',     icon: 'fas fa-plug'             },
+      { name: 'JWT / OAuth2', icon: 'fas fa-key'              },
+    ],
+  },
+  {
+    icon: 'fas fa-database',
+    label: 'Database',
+    color: '#059669',
+    skills: [
+      { name: 'MongoDB',    icon: 'fas fa-leaf'     },
+      { name: 'MySQL',      icon: 'fas fa-database' },
+      { name: 'Firebase',   icon: 'fas fa-fire'     },
+      { name: 'PostgreSQL', icon: 'fas fa-database' },
+      { name: 'Redis',      icon: 'fas fa-bolt'     },
+    ],
+  },
+  {
+    icon: 'fas fa-cloud',
+    label: 'DevOps & Cloud',
+    color: '#0f766e',
+    skills: [
+      { name: 'Docker',  icon: 'fab fa-docker'  },
+      { name: 'AWS',     icon: 'fab fa-aws'     },
+      { name: 'CI / CD', icon: 'fas fa-infinity'},
+      { name: 'Git',     icon: 'fab fa-git-alt' },
+      { name: 'Linux',   icon: 'fab fa-linux'   },
+    ],
+  },
+  {
+    icon: 'fas fa-shield-halved',
+    label: 'Architecture',
+    color: '#047857',
+    skills: [
+      { name: 'System Design', icon: 'fas fa-sitemap'    },
+      { name: 'Microservices', icon: 'fas fa-cubes'      },
+      { name: 'Performance',   icon: 'fas fa-gauge-high' },
+      { name: 'Security',      icon: 'fas fa-lock'       },
+      { name: 'Open Source',   icon: 'fab fa-github'     },
+    ],
+  },
+];
 
-const Skills: React.FC = () => {
-  const skillCategories = [
-    {
-      title: 'Frontend',
-      skills: [
-        { name: 'React', level: 95 },
-        { name: 'TypeScript', level: 90 },
-        { name: 'Next.js', level: 85 },
-        { name: 'Tailwind CSS', level: 92 },
-        { name: 'Vue.js', level: 80 },
-      ]
-    },
-    {
-      title: 'Backend',
-      skills: [
-        { name: 'Node.js', level: 88 },
-        { name: 'Python', level: 85 },
-        { name: 'PostgreSQL', level: 82 },
-        { name: 'MongoDB', level: 80 },
-        { name: 'GraphQL', level: 75 },
-      ]
-    },
-    {
-      title: 'Tools & Others',
-      skills: [
-        { name: 'Git', level: 95 },
-        { name: 'Docker', level: 78 },
-        { name: 'AWS', level: 80 },
-        { name: 'Figma', level: 85 },
-        { name: 'Jest', level: 82 },
-      ]
-    }
-  ];
+import { getExpYears } from '../utils/experience';
 
-  const technologies = [
-    'JavaScript', 'TypeScript', 'React', 'Next.js', 'Vue.js', 'Node.js', 
-    'Python', 'PostgreSQL', 'MongoDB', 'GraphQL', 'REST APIs', 'Docker',
-    'AWS', 'Git', 'Jest', 'Cypress', 'Figma', 'Adobe XD'
-  ];
-
+export default function Skills() {
+  const exp = getExpYears();
   return (
-    <section id="skills" className="py-20 bg-dark relative z-10">
-      <div className="container mx-auto px-6">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl md:text-5xl font-bold mb-6">
-              My <span className="text-primary">Skills</span>
-            </h2>
-            <div className="w-24 h-1 bg-primary mx-auto mb-4"></div>
-            <p className="text-gray-400 max-w-2xl mx-auto">
-              A comprehensive toolkit of technologies and frameworks I use to build exceptional digital products.
-            </p>
-          </div>
+    <section id="skills" className="py-16 sm:py-20 lg:py-24"
+      style={{ background: 'var(--bg-alt)' }}>
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-12">
 
-          <div className="grid lg:grid-cols-2 gap-12 mb-16">
-            <div className="space-y-8">
-              {skillCategories.map((category, index) => (
-                <div key={index} className="bg-dark-light border border-primary/20 rounded-lg p-6">
-                  <h3 className="text-xl font-semibold text-primary mb-6">{category.title}</h3>
-                  <div className="space-y-4">
-                    {category.skills.map((skill, skillIndex) => (
-                      <div key={skillIndex}>
-                        <div className="flex justify-between items-center mb-2">
-                          <span className="text-white font-medium">{skill.name}</span>
-                          <span className="text-primary text-sm">{skill.level}%</span>
-                        </div>
-                        <div className="w-full bg-dark-lighter rounded-full h-2">
-                          <div 
-                            className="bg-gradient-to-r from-primary to-green-400 h-2 rounded-full transition-all duration-1000"
-                            style={{ width: `${skill.level}%` }}
-                          ></div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
+        {/* Header */}
+        <div className="text-center mb-12 sm:mb-16" data-sr>
+          <span className="section-label">Technical Stack</span>
+          <h2 className="font-display text-3xl sm:text-4xl font-bold mb-3" style={{ color: 'var(--text)' }}>
+            Skills &amp; Expertise
+          </h2>
+          <p className="text-base max-w-2xl mx-auto" style={{ color: 'var(--text-muted)' }}>
+            {exp}+ years of hands-on experience across the full stack — from pixel-perfect frontends
+            to scalable backend services and cloud infrastructure.
+          </p>
+        </div>
+
+        {/* Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {CATEGORIES.map((cat, i) => (
+            <div
+              key={cat.label}
+              data-sr data-sr-delay={String(i + 1)}
+              className="card p-5 sm:p-6"
+              onMouseEnter={e => {
+                (e.currentTarget as HTMLDivElement).style.borderColor = `${cat.color}30`;
+                (e.currentTarget as HTMLDivElement).style.boxShadow = `0 8px 32px ${cat.color}12`;
+              }}
+              onMouseLeave={e => {
+                (e.currentTarget as HTMLDivElement).style.borderColor = 'var(--border)';
+                (e.currentTarget as HTMLDivElement).style.boxShadow = 'var(--shadow)';
+              }}
+            >
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
+                  style={{ background: `${cat.color}12`, border: `1px solid ${cat.color}30` }}>
+                  <i className={`${cat.icon} text-sm`} style={{ color: cat.color }} />
                 </div>
-              ))}
-            </div>
-
-            <div className="bg-dark-light border border-primary/20 rounded-lg p-6">
-              <h3 className="text-xl font-semibold text-primary mb-6">Technologies I Work With</h3>
-              <div className="flex flex-wrap gap-3">
-                {technologies.map((tech, index) => (
-                  <span 
-                    key={index}
-                    className="bg-dark border border-primary/30 px-3 py-2 rounded-lg text-sm text-gray-300 hover:border-primary hover:text-primary transition-all cursor-default"
-                  >
-                    {tech}
-                  </span>
+                <h3 className="font-display font-bold text-sm uppercase tracking-wider"
+                  style={{ color: cat.color, letterSpacing: '0.07em' }}>
+                  {cat.label}
+                </h3>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {cat.skills.map(s => (
+                  <div key={s.name}
+                    className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all hover:scale-105"
+                    style={{
+                      background: `${cat.color}0a`,
+                      border: `1px solid ${cat.color}1f`,
+                      color: 'var(--text-muted)',
+                    }}>
+                    <i className={`${s.icon} text-[10px]`} style={{ color: cat.color }} />
+                    {s.name}
+                  </div>
                 ))}
               </div>
-              
-              <div className="mt-8 p-4 bg-dark border border-primary/30 rounded-lg">
-                <div className="text-sm text-gray-400 mb-2">Currently Learning:</div>
-                <div className="text-primary">
-                  • Rust & WebAssembly<br />
-                  • Three.js & WebGL<br />
-                  • Machine Learning with TensorFlow
-                </div>
-              </div>
             </div>
-          </div>
+          ))}
+        </div>
+
+        {/* Stats strip */}
+        <div className="mt-12 grid grid-cols-2 sm:grid-cols-4 gap-4" data-sr>
+          {[
+            { v: `${exp}+`, l: 'Years Experience', c: '#059669' },
+            { v: '5',    l: 'Core Frameworks',  c: '#0ea5e9' },
+            { v: '3',    l: 'Database Systems', c: '#10b981' },
+            { v: '100%', l: 'TypeScript Typed', c: '#8b5cf6' },
+          ].map(s => (
+            <div key={s.l} className="card p-4 text-center">
+              <div className="font-display text-2xl font-black mb-1" style={{ color: s.c }}>{s.v}</div>
+              <div className="text-xs" style={{ color: 'var(--text-subtle)' }}>{s.l}</div>
+            </div>
+          ))}
         </div>
       </div>
     </section>
   );
-};
-
-export default Skills;
+}

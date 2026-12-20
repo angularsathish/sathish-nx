@@ -1,409 +1,406 @@
 // src/components/ResumeMobileView.tsx
 import React from 'react';
-
-// Calculate years of experience
-function calculateExperience(startDate: string): number {
-  const start = new Date(startDate);
-  const now = new Date();
-  let years = now.getFullYear() - start.getFullYear();
-  const hasNotCompletedYear =
-    now.getMonth() < start.getMonth() ||
-    (now.getMonth() === start.getMonth() && now.getDate() < start.getDate());
-  if (hasNotCompletedYear) years--;
-  return years;
-}
+import type { SidebarTheme } from './ResumePDF2Page';
+import { getExpYears } from '../utils/experience';
 
 type TemplateType = '1-page' | '2-page';
 
-interface ResumeMobileViewProps {
-  template: TemplateType;
-}
+/* ─── Shared data ───────────────────────────────────────────────────── */
+const SKILLS_1P = ['TypeScript','JavaScript','Angular','React','Next.js','Node.js','NestJS','GraphQL','REST API','Firebase','MySQL','MongoDB','Git','Tailwind CSS'];
 
-const ResumeMobileView: React.FC<ResumeMobileViewProps> = ({ template }) => {
-  const yearsOfExperience = calculateExperience("2018-04-01");
+const TECH_BARS = [
+  { name: 'Angular',         level: 90 },
+  { name: 'React / Next.js', level: 88 },
+  { name: 'Node.js',         level: 90 },
+  { name: 'NestJS',          level: 82 },
+  { name: 'TypeScript',      level: 90 },
+  { name: 'GraphQL',         level: 80 },
+  { name: 'Firebase',        level: 88 },
+  { name: 'MySQL',           level: 78 },
+  { name: 'MongoDB',         level: 82 },
+];
 
-  if (template === '1-page') {
-    return (
-      <div className="bg-white text-gray-900 max-w-4xl mx-auto p-6 rounded-lg shadow-2xl">
-        {/* Header */}
-        <div className="border-b-2 border-green-500 pb-4 mb-6">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Sathish Kumar</h1>
-          <p className="text-lg text-green-600 font-semibold mb-3">Full-Stack Developer</p>
-          <div className="space-y-1 text-sm text-gray-600">
-            <p>Email: sathish.stack@gmail.com</p>
-            <p>Phone: +91 7010405953</p>
-            <p>Location: Puducherry, India</p>
-          </div>
+const JOBS = [
+  {
+    role: 'Full Stack Developer',
+    company: 'ShelfPerks / 2497 Inc.',
+    sub: 'ShelfPerks India Private Limited · Chennai',
+    period: 'May 2026 — Present',
+    current: true,
+    points: [
+      'Build & maintain POS, inventory and e-commerce modules of the ShelfPerks platform.',
+      'Develop merchant-facing admin interfaces and customer storefronts using Angular and React.',
+      'Design and consume GraphQL & REST APIs integrated with Firebase, MySQL, and MongoDB.',
+      'Implement payment processing, PO, quotations and return/exchange workflows.',
+      'Deliver real-time notification systems and business analytics dashboards.',
+    ],
+  },
+  {
+    role: 'Full Stack Developer',
+    company: 'Actech Software Pvt Ltd',
+    sub: 'Puducherry, India · Full-time',
+    period: 'Apr 2018 — Apr 2026',
+    current: false,
+    points: [
+      'Architected the full ShelfPerks e-commerce platform from the ground up.',
+      'Built scalable REST & GraphQL APIs on Firebase, MySQL, and MongoDB.',
+      'Implemented payment gateway integrations, gift cards & loyalty programs.',
+      'Developed analytics dashboards for inventory, sales and customer insights.',
+      'Maintained and enhanced the platform over 8 years of production usage.',
+    ],
+  },
+];
+
+const PROJECTS = [
+  { title: 'ShelfPerks POS',        tech: 'Angular · Node.js · GraphQL · Firebase · MySQL',  points: ['Offline-first PWA with real-time inventory deduction per sale.', 'Multi-terminal with conflict-free concurrent transactions.', 'Barcode scanning & receipt printing integration.'] },
+  { title: 'ShelfPerks Storefront', tech: 'Next.js · React · Node.js · MongoDB · TypeScript', points: ['SSR for instant page loads and SEO-optimised product pages.', 'Gift cards, coupon codes & points-based loyalty system.', 'Real-time stock availability shown on product pages.'] },
+  { title: 'Merchant Admin Panel',  tech: 'Angular · NestJS · GraphQL · MySQL · TypeScript',  points: ['PO & quotation workflows with approval chain.', 'Bulk catalogue import/export via Excel and CSV.', 'Role-based access with store-level permissions for staff.'] },
+  { title: 'Analytics Dashboard',   tech: 'React · Node.js · Firebase · TypeScript',          points: ['Drill-down charts by store, category, or date range.', 'Automated daily/weekly email reports with KPIs.', 'Real-time sales tracking & low-stock alerts.'] },
+];
+
+const SOFT_SKILLS = [
+  ['Team Collaboration', '90/100'], ['Problem Solving', '92/100'],
+  ['Leadership', '85/100'],         ['Communication', '88/100'],
+  ['Creative Thinking', '90/100'],  ['Time Management', '87/100'],
+];
+
+/* ─── Sidebar theme colours ─────────────────────────────────────────── */
+const SIDEBAR_THEMES = {
+  green: { bg: '#065f46', track: '#047857', fill: '#34d399', title: '#6ee7b7', text: '#d1fae5', label: '#6ee7b7', value: '#a7f3d0', divider: '#047857' },
+  navy:  { bg: '#0f2d52', track: '#1e3a5f', fill: '#60a5fa', title: '#93c5fd', text: '#bfdbfe', label: '#93c5fd', value: '#bfdbfe', divider: '#1e3a5f' },
+  slate: { bg: '#1e293b', track: '#334155', fill: '#10b981', title: '#34d399', text: '#e2e8f0', label: '#10b981', value: '#cbd5e1', divider: '#334155' },
+};
+
+/* ══════════════════════════════════════════════════════════════════════
+   1-PAGE TEMPLATE
+══════════════════════════════════════════════════════════════════════ */
+const OnePageResume = () => {
+  const exp = getExpYears();
+
+  return (
+    <div style={{ width: 794, height: 1123, background: '#fff', overflow: 'hidden',
+      boxShadow: '0 4px 28px rgba(0,0,0,.18)', display: 'flex', flexDirection: 'column',
+      padding: '28px 32px 24px', fontFamily: 'Helvetica, Arial, sans-serif', color: '#0f172a' }}>
+
+      {/* Header */}
+      <div style={{ borderBottom: '3px solid #059669', paddingBottom: 10, marginBottom: 11 }}>
+        <div style={{ fontSize: 25, fontWeight: 800, color: '#0f172a', marginBottom: 3, lineHeight: 1.1 }}>Sathish Kumar</div>
+        <div style={{ fontSize: 12, fontWeight: 700, color: '#059669', marginBottom: 7 }}>
+          Senior Full Stack Developer  ·  {exp}+ Years Experience
         </div>
-
-        {/* Professional Summary */}
-        <section className="mb-6">
-          <h2 className="text-xl font-bold text-gray-900 border-b border-gray-300 pb-2 mb-3">
-            Professional Summary
-          </h2>
-          <p className="text-sm text-gray-700 leading-relaxed">
-            Experienced Full-Stack Developer with {yearsOfExperience} years expertise in building scalable e-commerce applications.
-            Specialized in Angular, React, Next.js, Node.js, GraphQL, and REST APIs. Comprehensive experience developing merchant
-            and client-facing applications with focus on payment processing, inventory management, and customer loyalty programs.
-          </p>
-        </section>
-
-        {/* Work Experience */}
-        <section className="mb-6">
-          <h2 className="text-xl font-bold text-gray-900 border-b border-gray-300 pb-2 mb-3">
-            Work Experience
-          </h2>
-          <div>
-            <h3 className="text-base font-bold text-gray-900">Full-Stack Developer</h3>
-            <p className="text-sm text-green-600 font-semibold">Actech Software Pvt Ltd, Puducherry</p>
-            <p className="text-sm text-gray-600 mb-3">Apr 2018 - Present ({yearsOfExperience} years)</p>
-            <ul className="space-y-2 text-sm text-gray-700">
-              <li className="flex gap-2">
-                <span className="text-green-500 mt-1">•</span>
-                <span>Architected comprehensive e-commerce platform with merchant admin and client-facing applications using Angular, React, Next.js</span>
-              </li>
-              <li className="flex gap-2">
-                <span className="text-green-500 mt-1">•</span>
-                <span>Built scalable REST APIs and GraphQL services with Node.js, managing Firebase, MySQL, and MongoDB databases</span>
-              </li>
-              <li className="flex gap-2">
-                <span className="text-green-500 mt-1">•</span>
-                <span>Implemented Payment integration, Purchase orders, Quotations, Sales, Return & Exchange, Gift cards, and Loyalty programs</span>
-              </li>
-              <li className="flex gap-2">
-                <span className="text-green-500 mt-1">•</span>
-                <span>Developed real-time notification systems and comprehensive analytics dashboards for business insights</span>
-              </li>
-            </ul>
-          </div>
-        </section>
-
-        {/* Technical Skills */}
-        <section className="mb-6">
-          <h2 className="text-xl font-bold text-gray-900 border-b border-gray-300 pb-2 mb-3">
-            Technical Skills
-          </h2>
-          <div className="flex flex-wrap gap-2">
-            {['JavaScript', 'TypeScript', 'Angular', 'React', 'Next.js', 'Node.js', 'NestJS', 'GraphQL',
-              'REST API', 'Firebase', 'MySQL', 'MongoDB', 'Express.js', 'Git', 'Tailwind CSS', 'Bootstrap'].map((skill) => (
-              <span key={skill} className="bg-amber-100 text-gray-900 text-xs px-3 py-1 rounded-full">
-                {skill}
-              </span>
-            ))}
-          </div>
-        </section>
-
-        {/* Key Projects */}
-        <section className="mb-6">
-          <h2 className="text-xl font-bold text-gray-900 border-b border-gray-300 pb-2 mb-3">
-            Key Projects
-          </h2>
-          <div>
-            <h3 className="text-base font-bold text-gray-900">E-Commerce Merchant & Client Applications</h3>
-            <p className="text-sm text-green-600 font-semibold mb-3">Angular, React, Next.js | GraphQL, REST API | Firebase, MySQL, MongoDB</p>
-            <ul className="space-y-2 text-sm text-gray-700">
-              <li className="flex gap-2">
-                <span className="text-green-500 mt-1">•</span>
-                <span>Built merchant admin platform for inventory, orders, analytics and customer-facing shopping application with seamless UX</span>
-              </li>
-              <li className="flex gap-2">
-                <span className="text-green-500 mt-1">•</span>
-                <span>Integrated payment gateways, Purchase orders, Quotations, invoicing, reporting, and automated RMA with refunds</span>
-              </li>
-              <li className="flex gap-2">
-                <span className="text-green-500 mt-1">•</span>
-                <span>Developed digital gift card system, points-based loyalty rewards, tier management, and real-time push notifications</span>
-              </li>
-            </ul>
-          </div>
-        </section>
-
-        {/* Footer */}
-        <div className="text-center pt-4 border-t border-gray-200">
-          <p className="text-xs text-gray-500">
-            Generated with React PDF • Portfolio: https://sathish-nx-three.vercel.app/
-          </p>
+        <div style={{ display: 'flex', flexWrap: 'wrap', columnGap: 14, rowGap: 1, fontSize: 8.5, color: '#475569' }}>
+          <span><i className="fas fa-envelope" style={{ marginRight: 4 }} />sathish.stack@gmail.com</span>
+          <span><i className="fas fa-phone" style={{ marginRight: 4 }} />+91 70104 05953</span>
+          <span><i className="fas fa-map-marker-alt" style={{ marginRight: 4 }} />Puducherry, India</span>
+          <span><i className="fab fa-github" style={{ marginRight: 4 }} />github.com/angularsathish</span>
+          <span><i className="fab fa-linkedin" style={{ marginRight: 4 }} />linkedin.com/in/sathish-kumar-184aa962</span>
         </div>
       </div>
-    );
-  }
 
-  // 2-Page Template
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+        <Section title="Professional Summary">
+          <p style={{ fontSize: 10, color: '#374151', lineHeight: 1.65, margin: 0 }}>
+            Senior Full Stack Developer with {exp}+ years dedicated to building ShelfPerks — a production retail operating system used by real merchants across India.
+            Specialised in Angular, React, Next.js, Node.js, NestJS, and GraphQL. I write clean, maintainable code, communicate proactively, and own features end-to-end from API design to production deployment.
+          </p>
+        </Section>
+
+        <Section title="Work Experience">
+          {JOBS.map((job, i) => (
+            <div key={i} style={{ marginBottom: i < JOBS.length - 1 ? 9 : 0 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 6, marginBottom: 2 }}>
+                <div>
+                  <div style={{ fontSize: 11, fontWeight: 700, color: '#0f172a', marginBottom: 1 }}>{job.role}</div>
+                  <div style={{ fontSize: 9.5, fontWeight: 700, color: '#059669', marginBottom: 1 }}>{job.company}</div>
+                  <div style={{ fontSize: 8.5, color: '#94a3b8' }}>{job.sub}</div>
+                </div>
+                <span style={{ fontSize: 7.5, fontFamily: 'monospace', fontWeight: 700,
+                  color: job.current ? '#059669' : '#475569',
+                  background: job.current ? '#f0fdf4' : '#f8fafc',
+                  border: `1px solid ${job.current ? '#bbf7d0' : '#e2e8f0'}`,
+                  padding: '2px 7px', borderRadius: 4, whiteSpace: 'nowrap', flexShrink: 0 }}>{job.period}</span>
+              </div>
+              <div style={{ marginTop: 4 }}>
+                {job.points.map((pt, pi) => (
+                  <div key={pi} style={{ display: 'flex', gap: 7, fontSize: 9.5, color: '#475569', marginBottom: 3, lineHeight: 1.45 }}>
+                    <span style={{ color: '#059669', flexShrink: 0 }}>{'>'}</span>{pt}
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </Section>
+
+        <Section title="Key Projects">
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
+            {PROJECTS.map((p, i) => (
+              <div key={i} style={{ padding: '7px 8px', borderRadius: 4, background: '#f8fafc', border: '1px solid #e2e8f0' }}>
+                <div style={{ fontSize: 9.5, fontWeight: 700, color: '#0f172a', marginBottom: 2 }}>{p.title}</div>
+                <div style={{ fontSize: 7.5, fontWeight: 700, color: '#059669', marginBottom: 4 }}>{p.tech}</div>
+                {p.points.map((pt, pi) => (
+                  <div key={pi} style={{ fontSize: 8.5, color: '#475569', marginBottom: 2 }}>• {pt}</div>
+                ))}
+              </div>
+            ))}
+          </div>
+        </Section>
+
+        <Section title="Technical Skills">
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
+            {SKILLS_1P.map(sk => (
+              <span key={sk} style={{ fontSize: 8.5, fontFamily: 'monospace', fontWeight: 600,
+                padding: '3px 8px', borderRadius: 10, background: '#f0fdf4',
+                color: '#065f46', border: '1px solid #bbf7d0' }}>{sk}</span>
+            ))}
+          </div>
+        </Section>
+
+        <Section title="Education">
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+            <div>
+              <div style={{ fontSize: 10, fontWeight: 700, color: '#0f172a' }}>Bachelor of Computer Science</div>
+              <div style={{ fontSize: 8.5, fontWeight: 700, color: '#059669', marginTop: 2 }}>Dr. C.V. Raman University</div>
+            </div>
+            <div style={{ fontSize: 8.5, color: '#94a3b8' }}>2010 – 2013</div>
+          </div>
+        </Section>
+
+        <div style={{ marginTop: 'auto', textAlign: 'center', paddingTop: 4, borderTop: '0.5px solid #e5e7eb' }}>
+          <div style={{ fontSize: 7, color: '#94a3b8' }}>sathish.dev  ·  sathish.stack@gmail.com  ·  Puducherry, India</div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/* ══════════════════════════════════════════════════════════════════════
+   2-PAGE TEMPLATE
+══════════════════════════════════════════════════════════════════════ */
+const TwoPageResume = ({ sidebarTheme = 'green' }: { sidebarTheme?: SidebarTheme }) => {
+  const exp = getExpYears();
+  const c = SIDEBAR_THEMES[sidebarTheme];
+
+  /* ─ Sidebar sub-components ─ */
+  const SBSection = ({ title, children }: { title: string; children: React.ReactNode }) => (
+    <div style={{ marginBottom: '1.6rem' }}>
+      <h3 style={{ fontSize: '.9rem', fontWeight: 700, color: c.title, letterSpacing: '.12em', borderBottom: `1px solid ${c.divider}`, paddingBottom: 8, marginBottom: 12 }}>{title}</h3>
+      {children}
+    </div>
+  );
+
+  const SBItem = ({ label, value }: { label: string; value: string }) => (
+    <div style={{ marginBottom: 10 }}>
+      <p style={{ fontSize: '.75rem', fontWeight: 700, color: c.label, marginBottom: 2 }}>{label}</p>
+      <p style={{ fontSize: '.9rem', color: c.value, wordBreak: 'break-all' }}>{value}</p>
+    </div>
+  );
+
+  const SkillBar = ({ name, level, note }: { name: string; level: number; note?: string }) => (
+    <div style={{ marginBottom: 11 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
+        <span style={{ fontSize: '.82rem', fontWeight: 600, color: c.text }}>{name}</span>
+        <span style={{ fontSize: '.75rem', color: c.title }}>{note ?? `${level}%`}</span>
+      </div>
+      <div style={{ background: c.track, borderRadius: 99, height: 6 }}>
+        <div style={{ width: `${level}%`, height: 6, borderRadius: 99, background: c.fill }} />
+      </div>
+    </div>
+  );
+
+  /* ─ Content sub-components ─ */
+  const CSection = ({ title, children }: { title: string; children: React.ReactNode }) => (
+    <div style={{ marginBottom: '1.5rem' }}>
+      <h2 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#0f172a', letterSpacing: '.07em', borderBottom: '2px solid #059669', paddingBottom: 7, marginBottom: 14 }}>{title.toUpperCase()}</h2>
+      {children}
+    </div>
+  );
+
+  /* ─ Common page shell styles — fixed A4 size ─ */
+  const pageWrapSty: React.CSSProperties = { display: 'flex', flexDirection: 'row', width: 794, height: 1123, background: '#fff', overflow: 'hidden', boxShadow: '0 4px 28px rgba(0,0,0,.18)' };
+  const sbSty: React.CSSProperties = { background: c.bg, color: c.text, padding: '1.5rem 1.2rem', width: '35%', flexShrink: 0, display: 'flex', flexDirection: 'column', height: '100%', overflowY: 'hidden' };
+  const mainSty: React.CSSProperties = { flex: 1, padding: '1.5rem', display: 'flex', flexDirection: 'column', height: '100%', overflowY: 'hidden' };
+
   return (
-    <div className="bg-white text-gray-900 max-w-4xl mx-auto rounded-lg shadow-2xl overflow-hidden">
-      {/* Page 1 */}
-      <div className="flex flex-col md:flex-row">
-        {/* Sidebar */}
-        <div className="w-full md:w-2/5 bg-slate-800 text-white p-6">
-          {/* Contact */}
-          <div className="mb-6">
-            <h3 className="text-sm font-bold text-green-400 border-b-2 border-green-400 pb-2 mb-4 tracking-wider">
-              CONTACT
-            </h3>
-            <div className="space-y-3 text-sm">
-              <div>
-                <p className="text-green-400 font-semibold text-xs mb-1">ADDRESS</p>
-                <p className="text-gray-300 text-xs leading-relaxed">9, Jayam Nagar, Bahour, Puducherry, India</p>
-              </div>
-              <div>
-                <p className="text-green-400 font-semibold text-xs mb-1">PHONE</p>
-                <p className="text-gray-300 text-xs">+91 7010405953</p>
-              </div>
-              <div>
-                <p className="text-green-400 font-semibold text-xs mb-1">EMAIL</p>
-                <p className="text-gray-300 text-xs">sathish.stack@gmail.com</p>
-              </div>
-            </div>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem', width: 794 }}>
+
+      {/* ═══ PAGE 1 ═══ */}
+      <div style={pageWrapSty}>
+
+        {/* Sidebar P1 */}
+        <div style={sbSty}>
+          {/* Name */}
+          <div style={{ marginBottom: '1.75rem', paddingBottom: '1.25rem', borderBottom: `1px solid ${c.divider}` }}>
+            <div style={{ fontSize: '.72rem', fontWeight: 700, color: c.title, letterSpacing: '.14em', marginBottom: 7 }}>FULL STACK DEVELOPER</div>
+            <h1 style={{ fontSize: '1.6rem', fontWeight: 800, color: '#f0fdf4', lineHeight: 1.15 }}>SATHISH<br />KUMAR</h1>
+            <div style={{ width: 36, height: 3, background: c.fill, borderRadius: 2, marginTop: 10 }} />
           </div>
 
-          {/* Online */}
-          <div className="mb-6">
-            <h3 className="text-sm font-bold text-green-400 border-b-2 border-green-400 pb-2 mb-4 tracking-wider">
-              ONLINE
-            </h3>
-            <div className="space-y-3 text-sm">
-              <div>
-                <p className="text-green-400 font-semibold text-xs mb-1">LINKEDIN</p>
-                <p className="text-gray-400 text-xs break-all">linkedin.com/in/sathish-kumar-184aa962</p>
-              </div>
-              <div>
-                <p className="text-green-400 font-semibold text-xs mb-1">GITHUB</p>
-                <p className="text-gray-400 text-xs break-all">github.com/angularsathish</p>
-              </div>
-              <div>
-                <p className="text-green-400 font-semibold text-xs mb-1">PORTFOLIO</p>
-                <p className="text-gray-400 text-xs break-all">sathish-nx-three.vercel.app</p>
-              </div>
-            </div>
-          </div>
+          <SBSection title="CONTACT">
+            <SBItem label="EMAIL"    value="sathish.stack@gmail.com" />
+            <SBItem label="PHONE"    value="+91 7010405953" />
+            <SBItem label="LOCATION" value="Puducherry, India" />
+            <SBItem label="GITHUB"   value="github.com/angularsathish" />
+            <SBItem label="LINKEDIN" value="linkedin.com/in/sathish-kumar-184aa962" />
+          </SBSection>
 
-          {/* Technical Skills */}
-          <div className="mb-6">
-            <h3 className="text-sm font-bold text-green-400 border-b-2 border-green-400 pb-2 mb-4 tracking-wider">
-              TECHNICAL SKILLS
-            </h3>
-            <div className="space-y-3">
-              {[
-                { name: 'ANGULAR', level: 90 },
-                { name: 'REACT / NEXT.JS', level: 88 },
-                { name: 'NODE.JS', level: 85 },
-                { name: 'NESTJS', level: 82 },
-                { name: 'TYPESCRIPT', level: 90 },
-                { name: 'GRAPHQL', level: 80 },
-                { name: 'FIREBASE', level: 90 },
-                { name: 'MYSQL', level: 78 },
-                { name: 'MONGODB', level: 82 },
-              ].map((skill) => (
-                <div key={skill.name}>
-                  <div className="flex justify-between mb-1">
-                    <span className="text-xs font-semibold text-gray-200">{skill.name}</span>
-                    <span className="text-xs text-gray-400">{skill.level}%</span>
-                  </div>
-                  <div className="w-full bg-slate-700 rounded-full h-1.5">
-                    <div className="bg-green-500 h-1.5 rounded-full" style={{ width: `${skill.level}%` }}></div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Soft Skills */}
-          <div className="mb-6">
-            <h3 className="text-sm font-bold text-green-400 border-b-2 border-green-400 pb-2 mb-4 tracking-wider">
-              SOFT SKILLS
-            </h3>
-            <div className="space-y-2 text-xs">
-              {[
-                { name: 'Team Collaboration', score: '90/100' },
-                { name: 'Leadership', score: '85/100' },
-                { name: 'Problem Solving', score: '92/100' },
-                { name: 'Communication', score: '88/100' },
-                { name: 'Creative Thinking', score: '90/100' },
-                { name: 'Innovation', score: '90/100' },
-                { name: 'Time Management', score: '87/100' },
-              ].map((skill) => (
-                <div key={skill.name} className="flex justify-between text-gray-300">
-                  <span>{skill.name}</span>
-                  <span>{skill.score}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Languages */}
-          <div>
-            <h3 className="text-sm font-bold text-green-400 border-b-2 border-green-400 pb-2 mb-4 tracking-wider">
-              LANGUAGES
-            </h3>
-            <div className="space-y-3">
-              <div>
-                <div className="flex justify-between mb-1">
-                  <span className="text-xs font-semibold text-gray-200">TAMIL</span>
-                  <span className="text-xs text-gray-400">Native</span>
-                </div>
-                <div className="w-full bg-slate-700 rounded-full h-1.5">
-                  <div className="bg-green-500 h-1.5 rounded-full" style={{ width: '95%' }}></div>
-                </div>
-              </div>
-              <div>
-                <div className="flex justify-between mb-1">
-                  <span className="text-xs font-semibold text-gray-200">ENGLISH</span>
-                  <span className="text-xs text-gray-400">Intermediate</span>
-                </div>
-                <div className="w-full bg-slate-700 rounded-full h-1.5">
-                  <div className="bg-green-500 h-1.5 rounded-full" style={{ width: '65%' }}></div>
-                </div>
-              </div>
-            </div>
-          </div>
+          <SBSection title="TECHNICAL SKILLS">
+            {TECH_BARS.map(s => <SkillBar key={s.name} name={s.name} level={s.level} />)}
+          </SBSection>
         </div>
 
-        {/* Main Content */}
-        <div className="w-full md:w-3/5 p-6">
+        {/* Content P1 */}
+        <div style={mainSty}>
           {/* Header */}
-          <div className="mb-6">
-            <p className="text-sm font-bold text-green-500 tracking-widest mb-2">S/K</p>
-            <h1 className="text-3xl font-bold text-gray-900 mb-1">SATHISH KUMAR</h1>
-            <p className="text-base text-green-500 font-bold mb-2">Full-Stack Developer</p>
-            <div className="w-20 h-1 bg-green-500 mb-4"></div>
+          <div style={{ marginBottom: '1.5rem' }}>
+            <span style={{ fontSize: '.72rem', fontWeight: 700, color: '#10b981', letterSpacing: '.12em' }}>S/K</span>
+            <h1 style={{ fontSize: '2.1rem', fontWeight: 800, color: '#0f172a', margin: '4px 0 3px' }}>SATHISH KUMAR</h1>
+            <p style={{ fontSize: '1.05rem', fontWeight: 600, color: '#10b981' }}>Senior Full-Stack Developer · {exp}+ Years</p>
+            <div style={{ width: 60, height: 3, background: '#10b981', borderRadius: 2, marginTop: 10 }} />
           </div>
 
-          {/* Professional Summary */}
-          <section className="mb-6">
-            <h2 className="text-sm font-bold text-gray-900 border-b-2 border-green-500 pb-1 mb-3 tracking-wider">
-              PROFESSIONAL SUMMARY
-            </h2>
-            <p className="text-xs text-gray-700 leading-relaxed text-justify">
-              Experienced Full-Stack Developer with {yearsOfExperience}+ years of expertise in building scalable, high-performance
-              e-commerce applications. Specialized in Angular, React, Next.js, Node.js, NestJS, GraphQL, and REST APIs.
-              Proven track record in developing comprehensive merchant and client-facing applications with focus on payment
-              processing, inventory management, and customer loyalty programs. Strong problem-solving skills with ability to
-              deliver complex business solutions using modern technologies.
+          <CSection title="Professional Summary">
+            <p style={{ fontSize: '1rem', color: '#374151', lineHeight: 1.8 }}>
+              Full-Stack Developer with {exp}+ years building ShelfPerks — a production retail OS used by merchants across India.
+              Expert in Angular, React, Next.js, Node.js, NestJS, and GraphQL. Strong track record of owning features end-to-end,
+              delivering on time, and communicating proactively. Currently working with 2497 Inc. as a dedicated hourly resource.
             </p>
-          </section>
+          </CSection>
 
-          {/* Education */}
-          <section className="mb-6">
-            <h2 className="text-sm font-bold text-gray-900 border-b-2 border-green-500 pb-1 mb-3 tracking-wider">
-              EDUCATION
-            </h2>
-            <div className="space-y-3">
-              <div className="relative">
-                <h3 className="text-sm font-bold text-gray-900">Dr. C.V. Raman University</h3>
-                <p className="text-xs text-green-600 font-semibold">Bachelor's in Computer Science</p>
-                <p className="text-xs text-gray-600">2010 – 2013</p>
-                <span className="absolute right-0 top-0 text-xs text-green-600 font-bold">63.9%</span>
+          <CSection title="Work Experience">
+            {JOBS.map((job, i) => (
+              <div key={i} style={{ marginBottom: i < JOBS.length - 1 ? '1.6rem' : 0 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 5, marginBottom: 6 }}>
+                  <div>
+                    <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#0f172a', marginBottom: 2 }}>{job.role}</h3>
+                    <p style={{ fontSize: '.92rem', fontWeight: 600, color: '#059669', marginBottom: 2 }}>{job.company}</p>
+                    <p style={{ fontSize: '.82rem', color: '#6b7280' }}>{job.sub}</p>
+                  </div>
+                  <span style={{ fontSize: '.8rem', fontFamily: 'monospace', fontWeight: 600, color: job.current ? '#059669' : '#64748b', background: job.current ? '#f0fdf4' : '#f8fafc', border: `1px solid ${job.current ? '#bbf7d0' : '#e2e8f0'}`, padding: '3px 10px', borderRadius: 7, alignSelf: 'flex-start', whiteSpace: 'nowrap' }}>{job.period}</span>
+                </div>
+                <ul style={{ paddingLeft: 0, listStyle: 'none' }}>
+                  {job.points.map((pt, pi) => (
+                    <li key={pi} style={{ display: 'flex', gap: 9, fontSize: '.92rem', color: '#374151', marginBottom: 5, lineHeight: 1.6 }}>
+                      <span style={{ color: '#059669', flexShrink: 0 }}>▸</span>{pt}
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <div className="relative">
-                <h3 className="text-sm font-bold text-gray-900">Higher Secondary Education</h3>
-                <p className="text-xs text-green-600 font-semibold">St. Joseph's Higher Secondary School</p>
-                <p className="text-xs text-gray-600">2008 – 2010</p>
-                <span className="absolute right-0 top-0 text-xs text-green-600 font-bold">68.4%</span>
+            ))}
+          </CSection>
+        </div>
+      </div>
+
+      {/* Page 2 label */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '0 .5rem' }}>
+        <div style={{ flex: 1, height: 1, background: '#e2e8f0' }} />
+        <span style={{ fontSize: '.75rem', fontWeight: 700, color: '#94a3b8', letterSpacing: '.1em' }}>PAGE 2</span>
+        <div style={{ flex: 1, height: 1, background: '#e2e8f0' }} />
+      </div>
+
+      {/* ═══ PAGE 2 ═══ */}
+      <div style={pageWrapSty}>
+
+        {/* Sidebar P2 */}
+        <div style={sbSty}>
+          <SBSection title="SOFT SKILLS">
+            {SOFT_SKILLS.map(([name, score]) => (
+              <div key={name} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '.88rem', color: c.text, marginBottom: 10 }}>
+                <span>{name}</span><span style={{ color: c.title, fontWeight: 600 }}>{score}</span>
               </div>
-              <div className="relative">
-                <h3 className="text-sm font-bold text-gray-900">High School</h3>
-                <p className="text-xs text-green-600 font-semibold">St. Joseph's Higher Secondary School</p>
-                <p className="text-xs text-gray-600">Until 2008</p>
-                <span className="absolute right-0 top-0 text-xs text-green-600 font-bold">76.8%</span>
+            ))}
+          </SBSection>
+
+          <SBSection title="LANGUAGES">
+            <SkillBar name="Tamil"   level={95} note="Native" />
+            <SkillBar name="English" level={65} note="Intermediate" />
+          </SBSection>
+
+          <SBSection title="PERSONAL">
+            <SBItem label="NATIONALITY"    value="Indian" />
+            <SBItem label="DATE OF BIRTH"  value="26 April 1992" />
+            <SBItem label="MARITAL STATUS" value="Married" />
+          </SBSection>
+        </div>
+
+        {/* Content P2 */}
+        <div style={mainSty}>
+
+          <CSection title="Education">
+            {[
+              { degree: 'Bachelor of Computer Science', school: 'Dr. C.V. Raman University',            year: '2010–2013', pct: '63.9%' },
+              { degree: 'Higher Secondary (12th)',       school: "St. Joseph's Higher Secondary School", year: '2008–2010', pct: '68.4%' },
+            ].map((e, i) => (
+              <div key={i} style={{ display: 'flex', justifyContent: 'space-between', marginBottom: i === 0 ? '1.1rem' : 0 }}>
+                <div>
+                  <h4 style={{ fontSize: '1rem', fontWeight: 700, color: '#0f172a' }}>{e.degree}</h4>
+                  <p style={{ fontSize: '.88rem', color: '#059669', fontWeight: 600, marginTop: 2 }}>{e.school}</p>
+                </div>
+                <div style={{ textAlign: 'right', flexShrink: 0 }}>
+                  <p style={{ fontSize: '.85rem', color: '#64748b' }}>{e.year}</p>
+                  <p style={{ fontSize: '.82rem', color: '#10b981', fontWeight: 600 }}>{e.pct}</p>
+                </div>
               </div>
+            ))}
+          </CSection>
+
+          <CSection title="Key Projects">
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+              {PROJECTS.map((p, i) => (
+                <div key={i} style={{ padding: '.9rem 1rem', borderRadius: 10, background: '#f8fafc', border: '1px solid #e2e8f0' }}>
+                  <h4 style={{ fontSize: '.95rem', fontWeight: 700, color: '#0f172a', marginBottom: 4 }}>{p.title}</h4>
+                  <p style={{ fontSize: '.78rem', color: '#059669', fontWeight: 600, marginBottom: 7 }}>{p.tech}</p>
+                  <ul style={{ paddingLeft: 0, listStyle: 'none' }}>
+                    {p.points.map((pt, pi) => <li key={pi} style={{ fontSize: '.82rem', color: '#6b7280', marginBottom: 4, lineHeight: 1.45 }}>• {pt}</li>)}
+                  </ul>
+                </div>
+              ))}
             </div>
-          </section>
+          </CSection>
 
-          {/* Work Experience */}
-          <section className="mb-6">
-            <h2 className="text-sm font-bold text-gray-900 border-b-2 border-green-500 pb-1 mb-3 tracking-wider">
-              WORK EXPERIENCE
-            </h2>
-            <div>
-              <h3 className="text-sm font-bold text-gray-900">Full-Stack Developer</h3>
-              <p className="text-xs text-green-600 font-semibold">Actech Software Pvt Ltd, Puducherry</p>
-              <p className="text-xs text-gray-600 mb-3">April 2018 – Present ({yearsOfExperience}+ years)</p>
-              <ul className="space-y-2 text-xs text-gray-700">
-                <li>• Architected and developed comprehensive e-commerce platform serving both merchant admin and client-facing applications using Angular, React, and Next.js frameworks</li>
-                <li>• Designed and implemented scalable REST APIs and GraphQL services with Node.js and NestJS, managing Firebase, MySQL, and MongoDB databases for optimal performance</li>
-              </ul>
+          <CSection title="Areas of Interest">
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '5px 1rem' }}>
+              {[
+                'Modern Frontend — Angular, React, Next.js',
+                'Backend Architecture & API Design',
+                'Cloud & Serverless — Firebase, AWS, Vercel',
+                'Database Design — MySQL, MongoDB',
+                'E-Commerce & Payment Integration',
+                'Real-time Apps & Performance Optimisation',
+              ].map((item, i) => (
+                <p key={i} style={{ fontSize: '.88rem', color: '#475569', lineHeight: 1.5 }}>• {item}</p>
+              ))}
             </div>
-          </section>
+          </CSection>
 
-          {/* Key Projects */}
-          <section className="mb-6">
-            <h2 className="text-sm font-bold text-gray-900 border-b-2 border-green-500 pb-1 mb-3 tracking-wider">
-              KEY PROJECTS
-            </h2>
-            <div>
-              <h3 className="text-sm font-bold text-gray-900">E-Commerce Platform - Merchant & Client Applications</h3>
-              <p className="text-xs text-green-600 font-semibold mb-2">Angular, React, Next.js | Node.js, NestJS | GraphQL, REST | Firebase, MySQL, MongoDB</p>
-              <ul className="space-y-2 text-xs text-gray-700">
-                <li>• Built comprehensive merchant admin platform managing inventory, orders, customer data, and business analytics</li>
-                <li>• Developed customer-facing shopping application with intuitive UX, product browsing, cart management, and checkout flow</li>
-                <li>• Integrated multiple payment gateways including Stripe, Razorpay for seamless transaction processing</li>
-                <li>• Implemented Purchase Order system, Quotation management, invoicing, and automated reporting</li>
-                <li>• Created Return & Exchange (RMA) workflow with automated refund processing</li>
-              </ul>
-            </div>
-          </section>
-
-          {/* Areas of Interest */}
-          <section className="mb-6">
-            <h2 className="text-sm font-bold text-gray-900 border-b-2 border-green-500 pb-1 mb-3 tracking-wider">
-              AREAS OF INTEREST
-            </h2>
-            <ul className="space-y-1 text-xs text-gray-700">
-              <li>• Modern Frontend Development (Angular, React, Next.js, Vue.js)</li>
-              <li>• Backend Architecture & API Design (Node.js, NestJS, Express.js)</li>
-              <li>• Cloud Solutions & Serverless Computing (Firebase, AWS, Vercel)</li>
-              <li>• Database Design & Optimization (MySQL, MongoDB, PostgreSQL)</li>
-              <li>• GraphQL & REST API Development</li>
-              <li>• E-Commerce Solutions & Payment Integration</li>
-              <li>• Real-time Applications & WebSocket Communication</li>
-              <li>• Performance Optimization & Code Quality</li>
-            </ul>
-          </section>
-
-          {/* Personal Information */}
-          <section className="mb-6">
-            <h2 className="text-sm font-bold text-gray-900 border-b-2 border-green-500 pb-1 mb-3 tracking-wider">
-              PERSONAL INFORMATION
-            </h2>
-            <div className="space-y-2 text-xs">
-              <div className="flex">
-                <span className="w-2/5 text-gray-700 font-semibold">Nationality</span>
-                <span className="w-3/5 text-gray-900">Indian</span>
-              </div>
-              <div className="flex">
-                <span className="w-2/5 text-gray-700 font-semibold">Date of Birth</span>
-                <span className="w-3/5 text-gray-900">26th April 1992</span>
-              </div>
-              <div className="flex">
-                <span className="w-2/5 text-gray-700 font-semibold">Marital Status</span>
-                <span className="w-3/5 text-gray-900">Married</span>
-              </div>
-            </div>
-          </section>
-
-          {/* Declaration */}
-          <section>
-            <h2 className="text-sm font-bold text-gray-900 border-b-2 border-green-500 pb-1 mb-3 tracking-wider">
-              DECLARATION
-            </h2>
-            <p className="text-xs text-gray-700 leading-relaxed mb-4">
-              I hereby declare that all the above information given by me is true and accurate to the best of my knowledge and belief.
+          <div style={{ marginTop: 'auto', paddingTop: '1rem', borderTop: '1px solid #e5e7eb' }}>
+            <p style={{ fontSize: '.82rem', color: '#9ca3af' }}>
+              I hereby declare that the above information is true and accurate to the best of my knowledge.
             </p>
-            <div className="text-xs text-gray-600">
-              <p>Date: {new Date().toLocaleDateString('en-GB')}</p>
-              <p>Place: Puducherry</p>
-              <div className="border-t border-gray-400 w-32 mt-4"></div>
-            </div>
-          </section>
-
-          {/* Footer Badge */}
-          <div className="text-right mt-6">
-            <span className="text-sm font-bold text-green-500 tracking-widest">S/K</span>
+            <p style={{ fontSize: '.82rem', color: '#9ca3af', marginTop: 5 }}>
+              Date: {new Date().toLocaleDateString('en-GB')} · Place: Puducherry
+            </p>
           </div>
         </div>
       </div>
     </div>
   );
 };
+
+/* ─── Helper (1-page) ───────────────────────────────────────────────── */
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section style={{ marginBottom: 11 }}>
+      <div style={{ fontSize: 8.5, fontWeight: 700, color: '#0f172a', letterSpacing: '.08em',
+        borderBottom: '1.5px solid #059669', paddingBottom: 4, marginBottom: 9 }}>
+        {title.toUpperCase()}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+/* ─── Export ────────────────────────────────────────────────────────── */
+const ResumeMobileView: React.FC<{ template: TemplateType; sidebarTheme?: SidebarTheme }> = ({ template, sidebarTheme = 'green' }) =>
+  template === '1-page' ? <OnePageResume /> : <TwoPageResume sidebarTheme={sidebarTheme} />;
 
 export default ResumeMobileView;

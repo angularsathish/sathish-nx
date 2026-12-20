@@ -2,7 +2,7 @@
 import { defineConfig } from 'astro/config';
 
 import react from '@astrojs/react';
-// import tailwindcss from '@tailwindcss/vite';
+import tailwindcss from '@tailwindcss/vite';
 
 // https://astro.build/config
 export default defineConfig({
@@ -17,8 +17,22 @@ export default defineConfig({
   },
   build: {
     format: 'directory'
-  }
-  // vite: {
-  //   plugins: [tailwindcss()],
-  // }
+  },
+  vite: {
+    plugins: [tailwindcss()],
+    optimizeDeps: {
+      include: [
+        'three',
+        '@react-three/fiber',
+        '@react-three/drei',
+        '@react-three/postprocessing',
+        'postprocessing',
+        'use-sync-external-store/shim/with-selector',
+        'lenis',
+        'gsap',
+        'gsap/ScrollTrigger',
+        'split-type',
+      ],
+    },
+  },
 });

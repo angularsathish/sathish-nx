@@ -78,11 +78,18 @@ const Blog = () => {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-12 relative z-10">
         {/* Section Header */}
         <div className="text-center mb-16">
-          <h2 className="text-3xl lg:text-4xl font-bold font-mono inline-block relative text-white mb-1">
+          <h2
+            data-reveal="words"
+            className="text-3xl lg:text-4xl font-bold font-mono inline-block relative text-white mb-1"
+          >
             My <span className="text-green-400">Blog</span>
             <div className="absolute -bottom-2 left-0 w-full h-1 bg-green-500 opacity-70"></div>
           </h2>
-          <p className="text-gray-400 mt-4 max-w-2xl mx-auto">
+          <p
+            data-reveal="words"
+            data-reveal-delay="0.1"
+            className="text-gray-400 mt-4 max-w-2xl mx-auto"
+          >
             Dive into my thoughts on coding, tech trends, and developer life. Explore my latest posts below.
           </p>
         </div>
